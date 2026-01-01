@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+:root {
+  /* Coca-Cola Palette */
+  --primary: #E41E26; /* Coca-Cola Red */
+  --background: #F5F6FA; /* Light Gray */
+  --foreground: #2C2C2C; /* Dark Gray */
+  --surface: #FFFFFF; /* White */
+  --accent-blue: #1976D2; /* Tech Blue */
+  --accent-green: #2ECC71; /* Energy Green */
+  
+  /* Chart Colors */
+  --chart-1: #E41E26;
+  --chart-2: #1976D2;
+  --chart-3: #2ECC71;
+  --chart-4: #FF9F43;
+  --chart-5: #9C88FF;
+}
+
+@theme inline {
+  --color-primary: var(--primary);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-accent-blue: var(--accent-blue);
+  --color-accent-green: var(--accent-green);
+  
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
