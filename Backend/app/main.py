@@ -21,7 +21,9 @@ from contextlib import asynccontextmanager
 
 from app.config import settings
 from app.database import engine, Base
-from app.routers import osmoseur_router, remplisseuse_router, auth
+from app.routers import osmoseur_router, remplisseuse_router
+from app.routers import auth, admin
+from analytics.router import router as analytics_router
 
 
 # ============================================================================
@@ -189,6 +191,12 @@ app.include_router(
 
 # Include Auth router
 app.include_router(auth.router)
+
+# Include Admin Data Warehouse router
+app.include_router(admin.router)
+
+# Include Analytics router
+app.include_router(analytics_router)
 
 
 # ============================================================================
