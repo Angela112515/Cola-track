@@ -34,7 +34,7 @@ export function TimeSeriesChart({
     unit = ""
 }: TimeSeriesChartProps) {
     return (
-        <Card className="col-span-1 h-[400px]">
+        <>
             <CardHeader>
                 <CardTitle>{title}</CardTitle>
                 {description && <CardDescription>{description}</CardDescription>}
@@ -84,7 +84,7 @@ export function TimeSeriesChart({
                     </AreaChart>
                 </ResponsiveContainer>
             </CardContent>
-        </Card>
+        </>
     )
 }
 
@@ -101,7 +101,7 @@ export function CorrelationChart({ data }: CorrelationChartProps) {
     ]
 
     return (
-        <Card className="col-span-1">
+        <>
             <CardHeader>
                 <CardTitle>Analyse de Corrélation</CardTitle>
                 <CardDescription>Facteurs impactant le rendement (1.0 = Fort impact)</CardDescription>
@@ -120,6 +120,6 @@ export function CorrelationChart({ data }: CorrelationChartProps) {
                     {data.interpretation}
                 </div>
             </CardContent>
-        </Card>
+        </>
     )
 }

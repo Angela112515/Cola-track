@@ -1,6 +1,6 @@
 import { OsmoseurApiRequest, OsmoseurApiResponse, RemplisseuseApiRequest, RemplisseuseApiResponse } from '@/types'
 
-const API_BASE_URL = 'http://localhost:8000/api'
+const API_BASE_URL = 'http://127.0.0.1:8000/api'
 
 // Osmoseur API functions
 export const osmoseurApi = {
@@ -148,7 +148,7 @@ export const authApi = {
         formBody.append('username', username)
         formBody.append('password', password)
 
-        const response = await fetch('http://localhost:8000/token', {
+        const response = await fetch('http://127.0.0.1:8000/token', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/x-www-form-urlencoded',

@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Activity, BarChart3, Database, Factory, Filter, RefreshCcw, Settings } from "lucide-react"
+import { Filter, RefreshCcw } from "lucide-react"
 
 import { KPICard } from "@/components/dashboard/KPICard"
 import { TimeSeriesChart, CorrelationChart } from "./components/DashboardCharts"
@@ -36,11 +36,8 @@ export default function DashboardPage() {
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 lg:gap-6">
                     <div className="space-y-1">
                         <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-gray-900">
-                            Pilotage Production
+                            Pilotage
                         </h1>
-                        <p className="text-sm sm:text-base text-gray-600">
-                            Vue décisionnelle en temps réel
-                        </p>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 sm:gap-3">
@@ -119,7 +116,6 @@ export default function DashboardPage() {
                                         change={data.kpis.rendement_global.change}
                                         trend={data.kpis.rendement_global.trend}
                                         status={data.kpis.rendement_global.status}
-                                        icon={<Factory className="h-4 w-4" />}
                                     />
                                 )}
                                 {data.kpis.taux_recuperation_osmoseur && (
@@ -132,12 +128,11 @@ export default function DashboardPage() {
                                         change={data.kpis.taux_recuperation_osmoseur.change}
                                         trend={data.kpis.taux_recuperation_osmoseur.trend}
                                         status={data.kpis.taux_recuperation_osmoseur.status}
-                                        icon={<Database className="h-4 w-4" />}
                                     />
                                 )}
                                 {data.kpis.production_totale && (
                                     <KPICard
-                                        title="Production"
+                                        title="Production Totale"
                                         value={data.kpis.production_totale.value.toLocaleString()}
                                         unit={data.kpis.production_totale.unit}
                                         previous={data.kpis.production_totale.previous}
@@ -145,7 +140,6 @@ export default function DashboardPage() {
                                         change={data.kpis.production_totale.change}
                                         trend={data.kpis.production_totale.trend}
                                         status={data.kpis.production_totale.status}
-                                        icon={<BarChart3 className="h-4 w-4" />}
                                     />
                                 )}
                                 {data.kpis.temps_arret && (
@@ -158,12 +152,11 @@ export default function DashboardPage() {
                                         change={data.kpis.temps_arret.change}
                                         trend={data.kpis.temps_arret.trend}
                                         status={data.kpis.temps_arret.status}
-                                        icon={<Settings className="h-4 w-4" />}
                                     />
                                 )}
                                 {data.kpis.qualite_eau && (
                                     <KPICard
-                                        title="Qualité Eau"
+                                        title="Qualité de l'eau"
                                         value={data.kpis.qualite_eau.value}
                                         unit={data.kpis.qualite_eau.unit}
                                         previous={data.kpis.qualite_eau.previous}
@@ -171,7 +164,6 @@ export default function DashboardPage() {
                                         change={data.kpis.qualite_eau.change}
                                         trend={data.kpis.qualite_eau.trend}
                                         status={data.kpis.qualite_eau.status}
-                                        icon={<Activity className="h-4 w-4" />}
                                     />
                                 )}
                             </div>
@@ -212,7 +204,7 @@ export default function DashboardPage() {
                             </div>
                         </section>
 
-                        {/* SECTION: SECONDARY ROW */}
+                        {/* SECTION: OSMOSEUR - Full Width Layout */}
                         <section className="space-y-4 pt-4">
                             <div className="flex items-center gap-2">
                                 <div className="h-1 w-1 rounded-full bg-purple-600"></div>
@@ -221,29 +213,19 @@ export default function DashboardPage() {
                                 </h2>
                             </div>
 
-                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 lg:gap-6">
-                                {/* Osmoseur Chart */}
-                                {data.timeseries.taux_recuperation && (
-                                    <Card className="border border-gray-200 shadow-md hover:shadow-xl transition-shadow duration-300">
-                                        <TimeSeriesChart
-                                            title="Performance Osmoseur"
-                                            description="Suivi du taux de récupération"
-                                            data={data.timeseries.taux_recuperation}
-                                            metricKey="taux_recuperation"
-                                            color="#3b82f6"
-                                            unit="%"
-                                        />
-                                    </Card>
-                                )}
-
-                                {/* Technician Table */}
+                            {/* Performance Osmoseur - Full Width */}
+                            {data.timeseries.taux_recuperation && (
                                 <Card className="border border-gray-200 shadow-md hover:shadow-xl transition-shadow duration-300">
-                                    <TechnicianTable
-                                        title="Performance des Équipes"
-                                        data={data.technicians}
+                                    <TimeSeriesChart
+                                        title="Performance Osmoseur"
+                                        description="Suivi du taux de récupération"
+                                        data={data.timeseries.taux_recuperation}
+                                        metricKey="taux_recuperation"
+                                        color="#3b82f6"
+                                        unit="%"
                                     />
                                 </Card>
-                            </div>
+                            )}
                         </section>
                     </>
                 )}

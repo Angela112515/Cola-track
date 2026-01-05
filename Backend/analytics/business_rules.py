@@ -12,9 +12,9 @@ from datetime import datetime
 
 KPI_RULES = {
     "rendement": {
-        "target": 90.0,
-        "warning_threshold": 85.0,
-        "critical_threshold": 80.0,
+        "target": 85.0,
+        "warning_threshold": 80.0,
+        "critical_threshold": 75.0,
         "unit": "%",
         "higher_is_better": True
     },
@@ -26,23 +26,23 @@ KPI_RULES = {
         "higher_is_better": True
     },
     "temps_arret": {
-        "target": 5.0,
-        "warning_threshold": 10.0,
-        "critical_threshold": 15.0,
+        "target": 1.2,
+        "warning_threshold": 1.5,
+        "critical_threshold": 2.0,
         "unit": "h",
         "higher_is_better": False
     },
     "production": {
-        "target": 10000,
-        "warning_threshold": 8000,
-        "critical_threshold": 6000,
+        "target": 30000,
+        "warning_threshold": 25000,
+        "critical_threshold": 20000,
         "unit": "unités",
         "higher_is_better": True
     },
     "conductivite": {
-        "target": 15.0,
-        "warning_threshold": 20.0,
-        "critical_threshold": 25.0,
+        "target": 25.0,
+        "warning_threshold": 30.0,
+        "critical_threshold": 35.0,
         "unit": "µS/cm",
         "higher_is_better": False
     }

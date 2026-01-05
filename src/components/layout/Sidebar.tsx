@@ -14,7 +14,8 @@ import {
     LogOut,
     Menu,
     ChevronRight,
-    Layers
+    Layers,
+    Users
 } from "lucide-react"
 import { Button } from "@/components/ui/Button"
 import { useState } from "react"
@@ -23,10 +24,11 @@ import { useAuth } from "@/context/AuthContext"
 
 const navItems = [
     { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+    { name: "Gestion Techniciens", href: "/dashboard/technicians", icon: Users },
     { name: "Saisie Données", href: "/dashboard/input", icon: Activity },
-    { name: "Visualisation", href: "/dashboard/analytics", icon: BarChart2 },
+    // { name: "Visualisation", href: "/dashboard/analytics", icon: BarChart2 },
     { name: "Prédictions", href: "/dashboard/predictions", icon: AlertTriangle },
-    { name: "Performance", href: "/dashboard/energy", icon: Zap },
+    // { name: "Performance", href: "/dashboard/energy", icon: Zap },
     { name: "Communication", href: "/dashboard/chat", icon: MessageSquare },
     { name: "Paramètres", href: "/dashboard/settings", icon: Settings },
 ]
@@ -47,6 +49,7 @@ export function Sidebar() {
 
         // Manager Access
         if (user.role === 'manager') {
+            // Managers have access to everything except data entry
             return item.name !== 'Saisie Données'
         }
 

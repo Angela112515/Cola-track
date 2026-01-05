@@ -15,9 +15,9 @@ export interface KPIThreshold {
 
 export const KPI_THRESHOLDS: Record<string, KPIThreshold> = {
     rendement: {
-        target: 90,
-        warning: 85,
-        critical: 80,
+        target: 85,
+        warning: 80,
+        critical: 75,
         unit: "%",
         higherIsBetter: true
     },
@@ -29,23 +29,23 @@ export const KPI_THRESHOLDS: Record<string, KPIThreshold> = {
         higherIsBetter: true
     },
     temps_arret: {
-        target: 5,
-        warning: 10,
-        critical: 15,
+        target: 1.2,
+        warning: 1.5,
+        critical: 2,
         unit: "h",
         higherIsBetter: false
     },
     production: {
-        target: 10000,
-        warning: 8000,
-        critical: 6000,
+        target: 30000,
+        warning: 25000,
+        critical: 20000,
         unit: "unités",
         higherIsBetter: true
     },
     conductivite: {
-        target: 15,
-        warning: 20,
-        critical: 25,
+        target: 25,
+        warning: 30,
+        critical: 35,
         unit: "µS/cm",
         higherIsBetter: false
     }

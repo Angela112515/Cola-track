@@ -22,7 +22,7 @@ from contextlib import asynccontextmanager
 from app.config import settings
 from app.database import engine, Base
 from app.routers import osmoseur_router, remplisseuse_router
-from app.routers import auth, admin
+from app.routers import auth, admin, technicians
 from analytics.router import router as analytics_router
 
 
@@ -197,6 +197,9 @@ app.include_router(admin.router)
 
 # Include Analytics router
 app.include_router(analytics_router)
+
+# Include Technicians Management router
+app.include_router(technicians.router)
 
 
 # ============================================================================
