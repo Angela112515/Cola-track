@@ -1,20 +1,17 @@
 "use client"
 
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/Card"
 import {
-    LineChart,
-    Line,
-    XAxis,
-    YAxis,
-    CartesianGrid,
-    Tooltip,
     ResponsiveContainer,
     AreaChart,
     Area,
+    CartesianGrid,
+    XAxis,
+    YAxis,
+    Tooltip,
     BarChart,
     Bar,
-    Legend
-} from "recharts"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/Card"
+} from "@/lib/dynamicCharts"
 
 interface TimeSeriesChartProps {
     data: any[]

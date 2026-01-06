@@ -10,7 +10,7 @@
 
 import { useState, useEffect } from "react"
 import { X, User, Calendar, Activity } from "lucide-react"
-import { LineChart, Line, PieChart, Pie, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Cell } from "recharts"
+import { LineChart, Line, PieChart, Pie, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Cell } from "@/lib/dynamicCharts"
 import { TechniciansService, type TechnicianDetail } from "../services/techniciansService"
 
 interface TechnicianDetailModalProps {

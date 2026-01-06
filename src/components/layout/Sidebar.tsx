@@ -19,7 +19,6 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/Button"
 import { useState } from "react"
-import { motion, AnimatePresence } from "framer-motion"
 import { useAuth } from "@/context/AuthContext"
 
 const navItems = [

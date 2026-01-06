@@ -3,7 +3,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card"
 import { KPICard } from "@/components/dashboard/KPICard"
 import { Zap, Droplets, Wind, Flame } from "lucide-react"
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, PieChart, Pie, Cell } from "recharts"
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, PieChart, Pie, Cell } from "@/lib/dynamicCharts"
 
 const energyMix = [
     { name: 'Électricité', value: 45, color: '#1976D2' },
