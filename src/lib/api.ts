@@ -142,7 +142,7 @@ export const remplisseuseApi = {
 
 // Auth API
 export const authApi = {
-    async login(username: string, password: string): Promise<{ access_token: string, token_type: string, role: string, username: string }> {
+    async login(username: string, password: string): Promise<{ access_token: string, token_type: string, role: string, username: string, user_id: number }> {
         // Note: The token endpoint is at root, not /api/token
         const formBody = new URLSearchParams()
         formBody.append('username', username)

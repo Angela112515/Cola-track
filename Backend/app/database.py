@@ -26,7 +26,8 @@ engine = create_engine(
     pool_pre_ping=True,  # Verify connections before using them
     pool_size=5,          # Number of connections to maintain
     max_overflow=10,      # Maximum number of connections to create beyond pool_size
-    echo=settings.DEBUG   # Log all SQL statements when DEBUG=True
+    echo=settings.DEBUG,   # Log all SQL statements when DEBUG=True
+    connect_args={"client_encoding": "utf8"}  # Force UTF-8 encoding for client communication
 )
 """
 SQLAlchemy database engine.

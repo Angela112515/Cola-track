@@ -23,7 +23,14 @@ from app.config import settings
 from app.database import engine, Base
 from app.routers import osmoseur_router, remplisseuse_router
 from app.routers import auth, admin, technicians
+from app.routers import incident  # Import Incident Router
+from app.routers import notification as notification_router  # Import Notification Router
 from analytics.router import router as analytics_router
+from app.services.ws_manager import ws_manager
+from app.services.scheduler import deadline_scheduler
+
+import asyncio
+from fastapi import WebSocket, WebSocketDisconnect
 
 
 # ============================================================================
@@ -63,10 +70,15 @@ async def lifespan(app: FastAPI):
         print("DEBUG MODE: Creating database tables...")
         Base.metadata.create_all(bind=engine)
         print("Database tables created")
+
+    # Start deadline scheduler (checks every 5 minutes)
+    scheduler_task = asyncio.create_task(deadline_scheduler(interval_seconds=300))
+    print("Deadline notification scheduler started")
     
     yield
     
     # Shutdown: Cleanup
+    scheduler_task.cancel()
     print("Shutting down CTrack API...")
 
 
@@ -200,6 +212,39 @@ app.include_router(analytics_router)
 
 # Include Technicians Management router
 app.include_router(technicians.router)
+
+# Include Incident Management router
+app.include_router(
+    incident.router,
+    prefix=settings.API_V1_PREFIX,
+    tags=["Incidents"]
+)
+
+# Include Notification router
+app.include_router(
+    notification_router.router,
+    prefix=settings.API_V1_PREFIX,
+    tags=["Notifications"]
+)
+
+
+# ============================================================================
+# WEBSOCKET ENDPOINT
+# ============================================================================
+
+@app.websocket("/ws/notifications/{user_id}")
+async def websocket_notifications(websocket: WebSocket, user_id: int):
+    """
+    WebSocket endpoint for real-time notification delivery.
+    Client connects with user_id to receive push notifications.
+    """
+    await ws_manager.connect(user_id, websocket)
+    try:
+        while True:
+            # Keep connection alive; listen for pings
+            await websocket.receive_text()
+    except WebSocketDisconnect:
+        ws_manager.disconnect(user_id)
 
 
 # ============================================================================

@@ -1,11 +1,11 @@
 "use client"
 
-import { Bell, Search, User, ChevronDown, LogOut, Settings } from "lucide-react"
-import { Button } from "@/components/ui/Button"
+import { Search, User, ChevronDown, LogOut, Settings } from "lucide-react"
 import { Input } from "@/components/ui/Input"
 import { useAuth } from "@/context/AuthContext"
 import { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
+import { NotificationBell } from "@/components/notifications/NotificationBell"
 
 export function Header() {
     const { user, logout } = useAuth()
@@ -46,10 +46,7 @@ export function Header() {
 
             {/* Right Actions */}
             <div className="flex items-center space-x-2 sm:space-x-4">
-                <Button variant="ghost" size="icon" className="relative hover:bg-gray-100/80 transition-colors">
-                    <Bell className="h-5 w-5 text-gray-600" />
-                    <span className="absolute top-2.5 right-2.5 h-2 w-2 bg-red-500 rounded-full border-2 border-white animate-pulse"></span>
-                </Button>
+                <NotificationBell />
 
                 <div className="relative">
                     <button

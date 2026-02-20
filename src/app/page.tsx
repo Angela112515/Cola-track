@@ -29,7 +29,7 @@ export default function LoginPage() {
       const data = await authApi.login(username, password)
 
       // Use AuthContext login which handles storage and state update
-      login(data.username, data.role, data.access_token)
+      login(data.username, data.role, data.access_token, data.user_id)
 
       // Router push is handled inside login() but redundancy is fine or we can rely on context
     } catch (err: any) {

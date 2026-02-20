@@ -15,7 +15,8 @@ import {
     Menu,
     ChevronRight,
     Layers,
-    Users
+    Users,
+    ClipboardList
 } from "lucide-react"
 import { Button } from "@/components/ui/Button"
 import { useState } from "react"
@@ -25,6 +26,7 @@ const navItems = [
     { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
     { name: "Gestion Techniciens", href: "/dashboard/technicians", icon: Users },
     { name: "Saisie Données", href: "/dashboard/input", icon: Activity },
+    { name: "Incidents", href: "/dashboard/incidents", icon: ClipboardList },
     // { name: "Visualisation", href: "/dashboard/analytics", icon: BarChart2 },
     { name: "Prédictions", href: "/dashboard/predictions", icon: AlertTriangle },
     // { name: "Performance", href: "/dashboard/energy", icon: Zap },
@@ -43,7 +45,7 @@ export function Sidebar() {
 
         // Technician Access
         if (user.role === 'technician') {
-            return ['Saisie Données', 'Communication'].includes(item.name)
+            return ['Saisie Données', 'Communication', 'Incidents'].includes(item.name)
         }
 
         // Manager Access

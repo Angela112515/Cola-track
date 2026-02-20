@@ -1,0 +1,17 @@
+Verifying seeded data scenarios...
+Loaded 90 Remplisseuse records and 90 Osmoseur records.
+
+--- Checking Scenario A: Vibration Creep ---
+Avg Vibration Day 10: 2.65
+Avg Vibration Day 18: 9.93
+✅ SUCCESS: Vibration creep detected.
+Avg Stops Day 19: 7.45 hours
+✅ SUCCESS: Breakdown on Day 19 detected.
+
+--- Checking Scenario B: Membrane Fouling ---
+Avg Flow Day 5: 14925.64
+Avg Flow Day 25: 11189.35
+✅ SUCCESS: Flow rate drop detected.
+Avg Cond Day 5: 15.27
+Avg Cond Day 25: 29.77
+✅ SUCCESS: Conductivity rise detected.

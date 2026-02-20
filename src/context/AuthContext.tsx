@@ -7,11 +7,12 @@ import { authApi } from "@/lib/api"
 interface User {
     username: string
     role: "technician" | "manager"
+    userId: number
 }
 
 interface AuthContextType {
     user: User | null
-    login: (username: string, role: string, token: string) => void
+    login: (username: string, role: string, token: string, userId: number) => void
     logout: () => void
     isLoading: boolean
 }
@@ -29,18 +30,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const token = localStorage.getItem("token")
         const role = localStorage.getItem("role") as "technician" | "manager"
         const username = localStorage.getItem("username")
+        const storedUserId = localStorage.getItem("user_id")
 
-        if (token && role && username) {
-            setUser({ username, role })
+        if (token && role && username && storedUserId) {
+            setUser({ username, role, userId: parseInt(storedUserId) })
         }
         setIsLoading(false)
     }, [])
 
-    const login = (username: string, role: string, token: string) => {
+    const login = (username: string, role: string, token: string, userId: number) => {
         localStorage.setItem("token", token)
         localStorage.setItem("role", role)
         localStorage.setItem("username", username)
-        setUser({ username, role: role as "technician" | "manager" })
+        localStorage.setItem("user_id", String(userId))
+        setUser({ username, role: role as "technician" | "manager", userId })
         router.push("/dashboard")
     }
 
@@ -48,6 +51,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         localStorage.removeItem("token")
         localStorage.removeItem("role")
         localStorage.removeItem("username")
+        localStorage.removeItem("user_id")
         setUser(null)
         router.push("/")
     }

@@ -1,0 +1,213 @@
+2026-02-19 08:42:24,783 INFO sqlalchemy.engine.Engine select pg_catalog.version()
+INFO:sqlalchemy.engine.Engine:select pg_catalog.version()
+2026-02-19 08:42:24,783 INFO sqlalchemy.engine.Engine [raw sql] {}
+INFO:sqlalchemy.engine.Engine:[raw sql] {}
+2026-02-19 08:42:24,784 INFO sqlalchemy.engine.Engine select current_schema()
+INFO:sqlalchemy.engine.Engine:select current_schema()
+2026-02-19 08:42:24,784 INFO sqlalchemy.engine.Engine [raw sql] {}
+INFO:sqlalchemy.engine.Engine:[raw sql] {}
+2026-02-19 08:42:24,785 INFO sqlalchemy.engine.Engine show standard_conforming_strings
+INFO:sqlalchemy.engine.Engine:show standard_conforming_strings
+2026-02-19 08:42:24,785 INFO sqlalchemy.engine.Engine [raw sql] {}
+INFO:sqlalchemy.engine.Engine:[raw sql] {}
+2026-02-19 08:42:24,786 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+INFO:sqlalchemy.engine.Engine:BEGIN (implicit)
+2026-02-19 08:42:24,789 INFO sqlalchemy.engine.Engine SELECT pg_catalog.pg_class.relname 
+FROM pg_catalog.pg_class JOIN pg_catalog.pg_namespace ON pg_catalog.pg_namespace.oid = pg_catalog.pg_class.relnamespace 
+WHERE pg_catalog.pg_class.relname = %(table_name)s AND pg_catalog.pg_class.relkind = ANY (ARRAY[%(param_1)s, %(param_2)s, %(param_3)s, %(param_4)s, %(param_5)s]) AND pg_catalog.pg_table_is_visible(pg_catalog.pg_class.oid) AND pg_catalog.pg_namespace.nspname != %(nspname_1)s
+INFO:sqlalchemy.engine.Engine:SELECT pg_catalog.pg_class.relname 
+FROM pg_catalog.pg_class JOIN pg_catalog.pg_namespace ON pg_catalog.pg_namespace.oid = pg_catalog.pg_class.relnamespace 
+WHERE pg_catalog.pg_class.relname = %(table_name)s AND pg_catalog.pg_class.relkind = ANY (ARRAY[%(param_1)s, %(param_2)s, %(param_3)s, %(param_4)s, %(param_5)s]) AND pg_catalog.pg_table_is_visible(pg_catalog.pg_class.oid) AND pg_catalog.pg_namespace.nspname != %(nspname_1)s
+2026-02-19 08:42:24,789 INFO sqlalchemy.engine.Engine [generated in 0.00022s] {'table_name': 'osmoseur_readings', 'param_1': 'r', 'param_2': 'p', 'param_3': 'f', 'param_4': 'v', 'param_5': 'm', 'nspname_1': 'pg_catalog'}
+INFO:sqlalchemy.engine.Engine:[generated in 0.00022s] {'table_name': 'osmoseur_readings', 'param_1': 'r', 'param_2': 'p', 'param_3': 'f', 'param_4': 'v', 'param_5': 'm', 'nspname_1': 'pg_catalog'}
+2026-02-19 08:42:24,793 INFO sqlalchemy.engine.Engine SELECT pg_catalog.pg_class.relname 
+FROM pg_catalog.pg_class JOIN pg_catalog.pg_namespace ON pg_catalog.pg_namespace.oid = pg_catalog.pg_class.relnamespace 
+WHERE pg_catalog.pg_class.relname = %(table_name)s AND pg_catalog.pg_class.relkind = ANY (ARRAY[%(param_1)s, %(param_2)s, %(param_3)s, %(param_4)s, %(param_5)s]) AND pg_catalog.pg_table_is_visible(pg_catalog.pg_class.oid) AND pg_catalog.pg_namespace.nspname != %(nspname_1)s
+INFO:sqlalchemy.engine.Engine:SELECT pg_catalog.pg_class.relname 
+FROM pg_catalog.pg_class JOIN pg_catalog.pg_namespace ON pg_catalog.pg_namespace.oid = pg_catalog.pg_class.relnamespace 
+WHERE pg_catalog.pg_class.relname = %(table_name)s AND pg_catalog.pg_class.relkind = ANY (ARRAY[%(param_1)s, %(param_2)s, %(param_3)s, %(param_4)s, %(param_5)s]) AND pg_catalog.pg_table_is_visible(pg_catalog.pg_class.oid) AND pg_catalog.pg_namespace.nspname != %(nspname_1)s
+2026-02-19 08:42:24,793 INFO sqlalchemy.engine.Engine [cached since 0.003739s ago] {'table_name': 'remplisseuse_readings', 'param_1': 'r', 'param_2': 'p', 'param_3': 'f', 'param_4': 'v', 'param_5': 'm', 'nspname_1': 'pg_catalog'}
+INFO:sqlalchemy.engine.Engine:[cached since 0.003739s ago] {'table_name': 'remplisseuse_readings', 'param_1': 'r', 'param_2': 'p', 'param_3': 'f', 'param_4': 'v', 'param_5': 'm', 'nspname_1': 'pg_catalog'}
+2026-02-19 08:42:24,793 INFO sqlalchemy.engine.Engine SELECT pg_catalog.pg_class.relname 
+FROM pg_catalog.pg_class JOIN pg_catalog.pg_namespace ON pg_catalog.pg_namespace.oid = pg_catalog.pg_class.relnamespace 
+WHERE pg_catalog.pg_class.relname = %(table_name)s AND pg_catalog.pg_class.relkind = ANY (ARRAY[%(param_1)s, %(param_2)s, %(param_3)s, %(param_4)s, %(param_5)s]) AND pg_catalog.pg_table_is_visible(pg_catalog.pg_class.oid) AND pg_catalog.pg_namespace.nspname != %(nspname_1)s
+INFO:sqlalchemy.engine.Engine:SELECT pg_catalog.pg_class.relname 
+FROM pg_catalog.pg_class JOIN pg_catalog.pg_namespace ON pg_catalog.pg_namespace.oid = pg_catalog.pg_class.relnamespace 
+WHERE pg_catalog.pg_class.relname = %(table_name)s AND pg_catalog.pg_class.relkind = ANY (ARRAY[%(param_1)s, %(param_2)s, %(param_3)s, %(param_4)s, %(param_5)s]) AND pg_catalog.pg_table_is_visible(pg_catalog.pg_class.oid) AND pg_catalog.pg_namespace.nspname != %(nspname_1)s
+2026-02-19 08:42:24,794 INFO sqlalchemy.engine.Engine [cached since 0.004591s ago] {'table_name': 'users', 'param_1': 'r', 'param_2': 'p', 'param_3': 'f', 'param_4': 'v', 'param_5': 'm', 'nspname_1': 'pg_catalog'}
+INFO:sqlalchemy.engine.Engine:[cached since 0.004591s ago] {'table_name': 'users', 'param_1': 'r', 'param_2': 'p', 'param_3': 'f', 'param_4': 'v', 'param_5': 'm', 'nspname_1': 'pg_catalog'}
+2026-02-19 08:42:24,794 INFO sqlalchemy.engine.Engine SELECT pg_catalog.pg_class.relname 
+FROM pg_catalog.pg_class JOIN pg_catalog.pg_namespace ON pg_catalog.pg_namespace.oid = pg_catalog.pg_class.relnamespace 
+WHERE pg_catalog.pg_class.relname = %(table_name)s AND pg_catalog.pg_class.relkind = ANY (ARRAY[%(param_1)s, %(param_2)s, %(param_3)s, %(param_4)s, %(param_5)s]) AND pg_catalog.pg_table_is_visible(pg_catalog.pg_class.oid) AND pg_catalog.pg_namespace.nspname != %(nspname_1)s
+INFO:sqlalchemy.engine.Engine:SELECT pg_catalog.pg_class.relname 
+FROM pg_catalog.pg_class JOIN pg_catalog.pg_namespace ON pg_catalog.pg_namespace.oid = pg_catalog.pg_class.relnamespace 
+WHERE pg_catalog.pg_class.relname = %(table_name)s AND pg_catalog.pg_class.relkind = ANY (ARRAY[%(param_1)s, %(param_2)s, %(param_3)s, %(param_4)s, %(param_5)s]) AND pg_catalog.pg_table_is_visible(pg_catalog.pg_class.oid) AND pg_catalog.pg_namespace.nspname != %(nspname_1)s
+2026-02-19 08:42:24,794 INFO sqlalchemy.engine.Engine [cached since 0.005273s ago] {'table_name': 'incidents', 'param_1': 'r', 'param_2': 'p', 'param_3': 'f', 'param_4': 'v', 'param_5': 'm', 'nspname_1': 'pg_catalog'}
+INFO:sqlalchemy.engine.Engine:[cached since 0.005273s ago] {'table_name': 'incidents', 'param_1': 'r', 'param_2': 'p', 'param_3': 'f', 'param_4': 'v', 'param_5': 'm', 'nspname_1': 'pg_catalog'}
+2026-02-19 08:42:24,795 INFO sqlalchemy.engine.Engine COMMIT
+INFO:sqlalchemy.engine.Engine:COMMIT
+INFO:httpx:HTTP Request: POST http://testserver/api/incidents "HTTP/1.1 307 Temporary Redirect"
+starting test flow...
+2026-02-19 08:42:24,816 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+INFO:sqlalchemy.engine.Engine:BEGIN (implicit)
+2026-02-19 08:42:24,818 INFO sqlalchemy.engine.Engine INSERT INTO incidents (id, date_declaration, ligne, equipement, type_incident, criticite, description_probleme, cause_racine, action_corrective, responsable, deadline, statut, resolu, date_cloture, temps_resolution) VALUES (%(id)s::UUID, now(), %(ligne)s, %(equipement)s, %(type_incident)s, %(criticite)s, %(description_probleme)s, %(cause_racine)s, %(action_corrective)s, %(responsable)s, %(deadline)s, %(statut)s, %(resolu)s, %(date_cloture)s, %(temps_resolution)s) RETURNING incidents.date_declaration
+INFO:sqlalchemy.engine.Engine:INSERT INTO incidents (id, date_declaration, ligne, equipement, type_incident, criticite, description_probleme, cause_racine, action_corrective, responsable, deadline, statut, resolu, date_cloture, temps_resolution) VALUES (%(id)s::UUID, now(), %(ligne)s, %(equipement)s, %(type_incident)s, %(criticite)s, %(description_probleme)s, %(cause_racine)s, %(action_corrective)s, %(responsable)s, %(deadline)s, %(statut)s, %(resolu)s, %(date_cloture)s, %(temps_resolution)s) RETURNING incidents.date_declaration
+2026-02-19 08:42:24,818 INFO sqlalchemy.engine.Engine [generated in 0.00028s] {'id': UUID('2eac496b-e937-4c72-b37a-bc82cf168448'), 'ligne': 'Ligne 1', 'equipement': 'Remplisseuse', 'type_incident': 'Panne Mecanique', 'criticite': 'Critique', 'description_probleme': "Fuite d'huile detectee sur le verin principal.", 'cause_racine': None, 'action_corrective': None, 'responsable': 'Technicien A', 'deadline': datetime.date(2026, 2, 21), 'statut': 'Ouvert', 'resolu': False, 'date_cloture': None, 'temps_resolution': None}
+INFO:sqlalchemy.engine.Engine:[generated in 0.00028s] {'id': UUID('2eac496b-e937-4c72-b37a-bc82cf168448'), 'ligne': 'Ligne 1', 'equipement': 'Remplisseuse', 'type_incident': 'Panne Mecanique', 'criticite': 'Critique', 'description_probleme': "Fuite d'huile detectee sur le verin principal.", 'cause_racine': None, 'action_corrective': None, 'responsable': 'Technicien A', 'deadline': datetime.date(2026, 2, 21), 'statut': 'Ouvert', 'resolu': False, 'date_cloture': None, 'temps_resolution': None}
+2026-02-19 08:42:24,832 INFO sqlalchemy.engine.Engine COMMIT
+INFO:sqlalchemy.engine.Engine:COMMIT
+2026-02-19 08:42:24,834 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+INFO:sqlalchemy.engine.Engine:BEGIN (implicit)
+2026-02-19 08:42:24,836 INFO sqlalchemy.engine.Engine SELECT incidents.id, incidents.date_declaration, incidents.ligne, incidents.equipement, incidents.type_incident, incidents.criticite, incidents.description_probleme, incidents.cause_racine, incidents.action_corrective, incidents.responsable, incidents.deadline, incidents.statut, incidents.resolu, incidents.date_cloture, incidents.temps_resolution 
+FROM incidents 
+WHERE incidents.id = %(pk_1)s::UUID
+INFO:sqlalchemy.engine.Engine:SELECT incidents.id, incidents.date_declaration, incidents.ligne, incidents.equipement, incidents.type_incident, incidents.criticite, incidents.description_probleme, incidents.cause_racine, incidents.action_corrective, incidents.responsable, incidents.deadline, incidents.statut, incidents.resolu, incidents.date_cloture, incidents.temps_resolution 
+FROM incidents 
+WHERE incidents.id = %(pk_1)s::UUID
+2026-02-19 08:42:24,836 INFO sqlalchemy.engine.Engine [generated in 0.00014s] {'pk_1': UUID('2eac496b-e937-4c72-b37a-bc82cf168448')}
+INFO:sqlalchemy.engine.Engine:[generated in 0.00014s] {'pk_1': UUID('2eac496b-e937-4c72-b37a-bc82cf168448')}
+2026-02-19 08:42:24,842 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:sqlalchemy.engine.Engine:ROLLBACK
+INFO:httpx:HTTP Request: POST http://testserver/api/incidents/ "HTTP/1.1 201 Created"
+INFO:httpx:HTTP Request: GET http://testserver/api/incidents "HTTP/1.1 307 Temporary Redirect"
+1. Incident Created Successfully
+   ID: 2eac496b-e937-4c72-b37a-bc82cf168448
+2026-02-19 08:42:24,848 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+INFO:sqlalchemy.engine.Engine:BEGIN (implicit)
+2026-02-19 08:42:24,850 INFO sqlalchemy.engine.Engine SELECT incidents.id AS incidents_id, incidents.date_declaration AS incidents_date_declaration, incidents.ligne AS incidents_ligne, incidents.equipement AS incidents_equipement, incidents.type_incident AS incidents_type_incident, incidents.criticite AS incidents_criticite, incidents.description_probleme AS incidents_description_probleme, incidents.cause_racine AS incidents_cause_racine, incidents.action_corrective AS incidents_action_corrective, incidents.responsable AS incidents_responsable, incidents.deadline AS incidents_deadline, incidents.statut AS incidents_statut, incidents.resolu AS incidents_resolu, incidents.date_cloture AS incidents_date_cloture, incidents.temps_resolution AS incidents_temps_resolution 
+FROM incidents ORDER BY incidents.date_declaration DESC 
+ LIMIT %(param_1)s OFFSET %(param_2)s
+INFO:sqlalchemy.engine.Engine:SELECT incidents.id AS incidents_id, incidents.date_declaration AS incidents_date_declaration, incidents.ligne AS incidents_ligne, incidents.equipement AS incidents_equipement, incidents.type_incident AS incidents_type_incident, incidents.criticite AS incidents_criticite, incidents.description_probleme AS incidents_description_probleme, incidents.cause_racine AS incidents_cause_racine, incidents.action_corrective AS incidents_action_corrective, incidents.responsable AS incidents_responsable, incidents.deadline AS incidents_deadline, incidents.statut AS incidents_statut, incidents.resolu AS incidents_resolu, incidents.date_cloture AS incidents_date_cloture, incidents.temps_resolution AS incidents_temps_resolution 
+FROM incidents ORDER BY incidents.date_declaration DESC 
+ LIMIT %(param_1)s OFFSET %(param_2)s
+2026-02-19 08:42:24,850 INFO sqlalchemy.engine.Engine [generated in 0.00032s] {'param_1': 50, 'param_2': 0}
+INFO:sqlalchemy.engine.Engine:[generated in 0.00032s] {'param_1': 50, 'param_2': 0}
+2026-02-19 08:42:24,856 INFO sqlalchemy.engine.Engine SELECT count(incidents.id) AS count_1 
+FROM incidents
+INFO:sqlalchemy.engine.Engine:SELECT count(incidents.id) AS count_1 
+FROM incidents
+2026-02-19 08:42:24,856 INFO sqlalchemy.engine.Engine [generated in 0.00024s] {}
+INFO:sqlalchemy.engine.Engine:[generated in 0.00024s] {}
+2026-02-19 08:42:24,860 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:sqlalchemy.engine.Engine:ROLLBACK
+INFO:httpx:HTTP Request: GET http://testserver/api/incidents/ "HTTP/1.1 200 OK"
+2. List returned incidents
+2026-02-19 08:42:24,864 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+INFO:sqlalchemy.engine.Engine:BEGIN (implicit)
+2026-02-19 08:42:24,865 INFO sqlalchemy.engine.Engine SELECT incidents.id AS incidents_id, incidents.date_declaration AS incidents_date_declaration, incidents.ligne AS incidents_ligne, incidents.equipement AS incidents_equipement, incidents.type_incident AS incidents_type_incident, incidents.criticite AS incidents_criticite, incidents.description_probleme AS incidents_description_probleme, incidents.cause_racine AS incidents_cause_racine, incidents.action_corrective AS incidents_action_corrective, incidents.responsable AS incidents_responsable, incidents.deadline AS incidents_deadline, incidents.statut AS incidents_statut, incidents.resolu AS incidents_resolu, incidents.date_cloture AS incidents_date_cloture, incidents.temps_resolution AS incidents_temps_resolution 
+FROM incidents 
+WHERE incidents.id = %(id_1)s::UUID 
+ LIMIT %(param_1)s
+INFO:sqlalchemy.engine.Engine:SELECT incidents.id AS incidents_id, incidents.date_declaration AS incidents_date_declaration, incidents.ligne AS incidents_ligne, incidents.equipement AS incidents_equipement, incidents.type_incident AS incidents_type_incident, incidents.criticite AS incidents_criticite, incidents.description_probleme AS incidents_description_probleme, incidents.cause_racine AS incidents_cause_racine, incidents.action_corrective AS incidents_action_corrective, incidents.responsable AS incidents_responsable, incidents.deadline AS incidents_deadline, incidents.statut AS incidents_statut, incidents.resolu AS incidents_resolu, incidents.date_cloture AS incidents_date_cloture, incidents.temps_resolution AS incidents_temps_resolution 
+FROM incidents 
+WHERE incidents.id = %(id_1)s::UUID 
+ LIMIT %(param_1)s
+2026-02-19 08:42:24,865 INFO sqlalchemy.engine.Engine [generated in 0.00015s] {'id_1': UUID('2eac496b-e937-4c72-b37a-bc82cf168448'), 'param_1': 1}
+INFO:sqlalchemy.engine.Engine:[generated in 0.00015s] {'id_1': UUID('2eac496b-e937-4c72-b37a-bc82cf168448'), 'param_1': 1}
+2026-02-19 08:42:24,867 INFO sqlalchemy.engine.Engine UPDATE incidents SET description_probleme=%(description_probleme)s, cause_racine=%(cause_racine)s WHERE incidents.id = %(incidents_id)s::UUID
+INFO:sqlalchemy.engine.Engine:UPDATE incidents SET description_probleme=%(description_probleme)s, cause_racine=%(cause_racine)s WHERE incidents.id = %(incidents_id)s::UUID
+2026-02-19 08:42:24,868 INFO sqlalchemy.engine.Engine [generated in 0.00019s] {'description_probleme': "Fuite d'huile reparee, verification en cours.", 'cause_racine': 'Joint defectueux', 'incidents_id': UUID('2eac496b-e937-4c72-b37a-bc82cf168448')}
+INFO:sqlalchemy.engine.Engine:[generated in 0.00019s] {'description_probleme': "Fuite d'huile reparee, verification en cours.", 'cause_racine': 'Joint defectueux', 'incidents_id': UUID('2eac496b-e937-4c72-b37a-bc82cf168448')}
+2026-02-19 08:42:24,871 INFO sqlalchemy.engine.Engine COMMIT
+INFO:sqlalchemy.engine.Engine:COMMIT
+2026-02-19 08:42:24,872 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+INFO:sqlalchemy.engine.Engine:BEGIN (implicit)
+2026-02-19 08:42:24,872 INFO sqlalchemy.engine.Engine SELECT incidents.id, incidents.date_declaration, incidents.ligne, incidents.equipement, incidents.type_incident, incidents.criticite, incidents.description_probleme, incidents.cause_racine, incidents.action_corrective, incidents.responsable, incidents.deadline, incidents.statut, incidents.resolu, incidents.date_cloture, incidents.temps_resolution 
+FROM incidents 
+WHERE incidents.id = %(pk_1)s::UUID
+INFO:sqlalchemy.engine.Engine:SELECT incidents.id, incidents.date_declaration, incidents.ligne, incidents.equipement, incidents.type_incident, incidents.criticite, incidents.description_probleme, incidents.cause_racine, incidents.action_corrective, incidents.responsable, incidents.deadline, incidents.statut, incidents.resolu, incidents.date_cloture, incidents.temps_resolution 
+FROM incidents 
+WHERE incidents.id = %(pk_1)s::UUID
+2026-02-19 08:42:24,872 INFO sqlalchemy.engine.Engine [cached since 0.03636s ago] {'pk_1': UUID('2eac496b-e937-4c72-b37a-bc82cf168448')}
+INFO:sqlalchemy.engine.Engine:[cached since 0.03636s ago] {'pk_1': UUID('2eac496b-e937-4c72-b37a-bc82cf168448')}
+2026-02-19 08:42:24,873 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:sqlalchemy.engine.Engine:ROLLBACK
+INFO:httpx:HTTP Request: PUT http://testserver/api/incidents/2eac496b-e937-4c72-b37a-bc82cf168448 "HTTP/1.1 200 OK"
+3. Incident Updated
+2026-02-19 08:42:24,877 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+INFO:sqlalchemy.engine.Engine:BEGIN (implicit)
+2026-02-19 08:42:24,878 INFO sqlalchemy.engine.Engine SELECT incidents.id AS incidents_id, incidents.date_declaration AS incidents_date_declaration, incidents.ligne AS incidents_ligne, incidents.equipement AS incidents_equipement, incidents.type_incident AS incidents_type_incident, incidents.criticite AS incidents_criticite, incidents.description_probleme AS incidents_description_probleme, incidents.cause_racine AS incidents_cause_racine, incidents.action_corrective AS incidents_action_corrective, incidents.responsable AS incidents_responsable, incidents.deadline AS incidents_deadline, incidents.statut AS incidents_statut, incidents.resolu AS incidents_resolu, incidents.date_cloture AS incidents_date_cloture, incidents.temps_resolution AS incidents_temps_resolution 
+FROM incidents 
+WHERE incidents.id = %(id_1)s::UUID 
+ LIMIT %(param_1)s
+INFO:sqlalchemy.engine.Engine:SELECT incidents.id AS incidents_id, incidents.date_declaration AS incidents_date_declaration, incidents.ligne AS incidents_ligne, incidents.equipement AS incidents_equipement, incidents.type_incident AS incidents_type_incident, incidents.criticite AS incidents_criticite, incidents.description_probleme AS incidents_description_probleme, incidents.cause_racine AS incidents_cause_racine, incidents.action_corrective AS incidents_action_corrective, incidents.responsable AS incidents_responsable, incidents.deadline AS incidents_deadline, incidents.statut AS incidents_statut, incidents.resolu AS incidents_resolu, incidents.date_cloture AS incidents_date_cloture, incidents.temps_resolution AS incidents_temps_resolution 
+FROM incidents 
+WHERE incidents.id = %(id_1)s::UUID 
+ LIMIT %(param_1)s
+2026-02-19 08:42:24,878 INFO sqlalchemy.engine.Engine [cached since 0.01264s ago] {'id_1': UUID('2eac496b-e937-4c72-b37a-bc82cf168448'), 'param_1': 1}
+INFO:sqlalchemy.engine.Engine:[cached since 0.01264s ago] {'id_1': UUID('2eac496b-e937-4c72-b37a-bc82cf168448'), 'param_1': 1}
+2026-02-19 08:42:24,879 INFO sqlalchemy.engine.Engine UPDATE incidents SET statut=%(statut)s, resolu=%(resolu)s, date_cloture=%(date_cloture)s, temps_resolution=%(temps_resolution)s WHERE incidents.id = %(incidents_id)s::UUID
+INFO:sqlalchemy.engine.Engine:UPDATE incidents SET statut=%(statut)s, resolu=%(resolu)s, date_cloture=%(date_cloture)s, temps_resolution=%(temps_resolution)s WHERE incidents.id = %(incidents_id)s::UUID
+2026-02-19 08:42:24,879 INFO sqlalchemy.engine.Engine [generated in 0.00013s] {'statut': 'Résolu', 'resolu': True, 'date_cloture': datetime.datetime(2026, 2, 19, 8, 42, 24, 878728, tzinfo=datetime.timezone.utc), 'temps_resolution': datetime.timedelta(microseconds=59407), 'incidents_id': UUID('2eac496b-e937-4c72-b37a-bc82cf168448')}
+INFO:sqlalchemy.engine.Engine:[generated in 0.00013s] {'statut': 'Résolu', 'resolu': True, 'date_cloture': datetime.datetime(2026, 2, 19, 8, 42, 24, 878728, tzinfo=datetime.timezone.utc), 'temps_resolution': datetime.timedelta(microseconds=59407), 'incidents_id': UUID('2eac496b-e937-4c72-b37a-bc82cf168448')}
+2026-02-19 08:42:24,880 INFO sqlalchemy.engine.Engine COMMIT
+INFO:sqlalchemy.engine.Engine:COMMIT
+2026-02-19 08:42:24,881 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+INFO:sqlalchemy.engine.Engine:BEGIN (implicit)
+2026-02-19 08:42:24,881 INFO sqlalchemy.engine.Engine SELECT incidents.id, incidents.date_declaration, incidents.ligne, incidents.equipement, incidents.type_incident, incidents.criticite, incidents.description_probleme, incidents.cause_racine, incidents.action_corrective, incidents.responsable, incidents.deadline, incidents.statut, incidents.resolu, incidents.date_cloture, incidents.temps_resolution 
+FROM incidents 
+WHERE incidents.id = %(pk_1)s::UUID
+INFO:sqlalchemy.engine.Engine:SELECT incidents.id, incidents.date_declaration, incidents.ligne, incidents.equipement, incidents.type_incident, incidents.criticite, incidents.description_probleme, incidents.cause_racine, incidents.action_corrective, incidents.responsable, incidents.deadline, incidents.statut, incidents.resolu, incidents.date_cloture, incidents.temps_resolution 
+FROM incidents 
+WHERE incidents.id = %(pk_1)s::UUID
+2026-02-19 08:42:24,881 INFO sqlalchemy.engine.Engine [cached since 0.04554s ago] {'pk_1': UUID('2eac496b-e937-4c72-b37a-bc82cf168448')}
+INFO:sqlalchemy.engine.Engine:[cached since 0.04554s ago] {'pk_1': UUID('2eac496b-e937-4c72-b37a-bc82cf168448')}
+2026-02-19 08:42:24,883 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:sqlalchemy.engine.Engine:ROLLBACK
+INFO:httpx:HTTP Request: PATCH http://testserver/api/incidents/2eac496b-e937-4c72-b37a-bc82cf168448/resolve "HTTP/1.1 200 OK"
+4. Incident Resolved
+2026-02-19 08:42:24,888 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+INFO:sqlalchemy.engine.Engine:BEGIN (implicit)
+2026-02-19 08:42:24,888 INFO sqlalchemy.engine.Engine SELECT count(incidents.id) AS count_1 
+FROM incidents
+INFO:sqlalchemy.engine.Engine:SELECT count(incidents.id) AS count_1 
+FROM incidents
+2026-02-19 08:42:24,888 INFO sqlalchemy.engine.Engine [cached since 0.03242s ago] {}
+INFO:sqlalchemy.engine.Engine:[cached since 0.03242s ago] {}
+2026-02-19 08:42:24,889 INFO sqlalchemy.engine.Engine SELECT count(incidents.id) AS count_1 
+FROM incidents 
+WHERE incidents.statut != %(statut_1)s
+INFO:sqlalchemy.engine.Engine:SELECT count(incidents.id) AS count_1 
+FROM incidents 
+WHERE incidents.statut != %(statut_1)s
+2026-02-19 08:42:24,889 INFO sqlalchemy.engine.Engine [generated in 0.00015s] {'statut_1': 'Résolu'}
+INFO:sqlalchemy.engine.Engine:[generated in 0.00015s] {'statut_1': 'Résolu'}
+2026-02-19 08:42:24,891 INFO sqlalchemy.engine.Engine SELECT count(incidents.id) AS count_1 
+FROM incidents 
+WHERE incidents.criticite = %(criticite_1)s
+INFO:sqlalchemy.engine.Engine:SELECT count(incidents.id) AS count_1 
+FROM incidents 
+WHERE incidents.criticite = %(criticite_1)s
+2026-02-19 08:42:24,891 INFO sqlalchemy.engine.Engine [generated in 0.00015s] {'criticite_1': 'Critique'}
+INFO:sqlalchemy.engine.Engine:[generated in 0.00015s] {'criticite_1': 'Critique'}
+2026-02-19 08:42:24,892 INFO sqlalchemy.engine.Engine SELECT avg(incidents.temps_resolution) AS avg_1 
+FROM incidents 
+WHERE incidents.resolu = true
+INFO:sqlalchemy.engine.Engine:SELECT avg(incidents.temps_resolution) AS avg_1 
+FROM incidents 
+WHERE incidents.resolu = true
+2026-02-19 08:42:24,892 INFO sqlalchemy.engine.Engine [generated in 0.00014s] {}
+INFO:sqlalchemy.engine.Engine:[generated in 0.00014s] {}
+2026-02-19 08:42:24,895 INFO sqlalchemy.engine.Engine SELECT count(incidents.id) AS count_1 
+FROM incidents 
+WHERE incidents.resolu = true
+INFO:sqlalchemy.engine.Engine:SELECT count(incidents.id) AS count_1 
+FROM incidents 
+WHERE incidents.resolu = true
+2026-02-19 08:42:24,895 INFO sqlalchemy.engine.Engine [generated in 0.00015s] {}
+INFO:sqlalchemy.engine.Engine:[generated in 0.00015s] {}
+2026-02-19 08:42:24,896 INFO sqlalchemy.engine.Engine SELECT count(incidents.id) AS count_1 
+FROM incidents 
+WHERE incidents.resolu = true AND date(incidents.date_cloture) <= incidents.deadline
+INFO:sqlalchemy.engine.Engine:SELECT count(incidents.id) AS count_1 
+FROM incidents 
+WHERE incidents.resolu = true AND date(incidents.date_cloture) <= incidents.deadline
+2026-02-19 08:42:24,896 INFO sqlalchemy.engine.Engine [generated in 0.00013s] {}
+INFO:sqlalchemy.engine.Engine:[generated in 0.00013s] {}
+2026-02-19 08:42:24,898 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:sqlalchemy.engine.Engine:ROLLBACK
+INFO:httpx:HTTP Request: GET http://testserver/api/incidents/kpis "HTTP/1.1 200 OK"
+5. KPIs retrieved
+{'total_incidents': 1, 'incidents_ouverts': 0, 'incidents_critiques': 1, 'mttr_moyen_heures': 0.0, 'respect_deadline_percent': 100.0}
+
+SUCCESS: All steps passed!

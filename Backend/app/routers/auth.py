@@ -79,4 +79,17 @@ async def login_for_access_token(
         data={"sub": user.username, "role": user.role},
         expires_delta=access_token_expires
     )
-    return Token(access_token=access_token, token_type="bearer", role=user.role, username=user.username)
+    return Token(access_token=access_token, token_type="bearer", role=user.role, username=user.username, user_id=user.id)
+
+
+@router.get("/api/users/list")
+def list_users(search: str = "", db: Session = Depends(get_db)):
+    """
+    List active users, optionally filtered by username search.
+    Used for autocomplete in incident assignment.
+    """
+    query = db.query(User).filter(User.is_active == True)
+    if search:
+        query = query.filter(User.username.ilike(f"%{search}%"))
+    users = query.order_by(User.username).limit(50).all()
+    return [{"id": u.id, "username": u.username, "role": u.role} for u in users]
