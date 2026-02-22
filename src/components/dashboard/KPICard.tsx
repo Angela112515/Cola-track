@@ -1,43 +1,42 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card"
-import { LucideIcon, TrendingUp, TrendingDown, Minus } from "lucide-react"
+import { TrendingUp, TrendingDown, Minus } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { ReactNode } from "react"
 
 interface KPICardProps {
     title: string
     value: string | number
     unit?: string
-    icon?: LucideIcon | ReactNode
     description?: string
     trend?: string | "up" | "down" | "stable" | "neutral"
-    trendUp?: boolean
-    color?: string
     // Analytics dashboard props
     previous?: number
     target?: number
     change?: number
     status?: "success" | "warning" | "danger" | "neutral"
+    /** Index for stagger animation (0-based) */
+    index?: number
+    /** Optional icon for the card */
+    icon?: React.ReactNode
 }
 
 export function KPICard({
     title,
     value,
     unit,
-    icon,
     description,
     trend,
-    trendUp,
-    color = "text-gray-500",
     previous,
     target,
     change,
-    status
+    status,
+    index = 0,
+    icon
 }: KPICardProps) {
     // Badge colors for trends
     const trendBadgeColors = {
         positive: "bg-emerald-100 text-emerald-700 border-emerald-200",
         negative: "bg-rose-100 text-rose-700 border-rose-200",
-        neutral: "bg-gray-100 text-gray-700 border-gray-200"
+        neutral: "bg-slate-100 text-slate-600 border-slate-200"
     }
 
     const getTrendColor = () => {
@@ -49,50 +48,57 @@ export function KPICard({
         return "neutral"
     }
 
-    // Status-based color schemes for the accent bar and gradients
+    // Status-based subtle color accents
     const statusColors = {
         success: {
-            accent: "border-l-emerald-500",
-            gradient: "from-emerald-50/50 via-white to-white",
-            glow: "hover:shadow-emerald-100/50",
-            shimmer: "from-transparent via-emerald-100/30 to-transparent",
-            dot: "bg-emerald-500"
+            gradient: "from-emerald-50/40 via-white to-white",
+            glow: "hover:shadow-emerald-100/40",
+            shimmer: "from-transparent via-emerald-100/20 to-transparent",
+            dot: "bg-emerald-600",
+            progressBar: "bg-emerald-500"
         },
         warning: {
-            accent: "border-l-amber-500",
-            gradient: "from-amber-50/50 via-white to-white",
-            glow: "hover:shadow-amber-100/50",
-            shimmer: "from-transparent via-amber-100/30 to-transparent",
-            dot: "bg-amber-500"
+            gradient: "from-amber-50/40 via-white to-white",
+            glow: "hover:shadow-amber-100/40",
+            shimmer: "from-transparent via-amber-100/20 to-transparent",
+            dot: "bg-amber-500",
+            progressBar: "bg-amber-500"
         },
         danger: {
-            accent: "border-l-rose-500",
-            gradient: "from-rose-50/50 via-white to-white",
-            glow: "hover:shadow-rose-100/50",
-            shimmer: "from-transparent via-rose-100/30 to-transparent",
-            dot: "bg-rose-500"
+            gradient: "from-rose-50/40 via-white to-white",
+            glow: "hover:shadow-rose-100/40",
+            shimmer: "from-transparent via-rose-100/20 to-transparent",
+            dot: "bg-rose-600",
+            progressBar: "bg-rose-500"
         },
         neutral: {
-            accent: "border-l-slate-400",
-            gradient: "from-slate-50/50 via-white to-white",
-            glow: "hover:shadow-slate-100/50",
-            shimmer: "from-transparent via-slate-100/30 to-transparent",
-            dot: "bg-slate-400"
+            gradient: "from-slate-50/40 via-white to-white",
+            glow: "hover:shadow-slate-100/40",
+            shimmer: "from-transparent via-slate-100/20 to-transparent",
+            dot: "bg-slate-400",
+            progressBar: "bg-slate-400"
         }
     }
 
     const currentStatus = status || "neutral"
     const colorScheme = statusColors[currentStatus]
 
+    // Compute progress ratio for target bar
+    const numericValue = typeof value === 'string' ? parseFloat(value.replace(/[^\d.,-]/g, '').replace(',', '.')) : value
+    const progressPercent = (target !== undefined && !isNaN(numericValue))
+        ? Math.min(Math.max((numericValue / target) * 100, 0), 100)
+        : null
+
     return (
         <Card className={cn(
-            "group relative overflow-hidden",
-            "bg-white backdrop-blur-sm",
-            "border border-gray-200/60",
+            "group relative overflow-hidden min-h-[200px]",
+            "bg-white/80 backdrop-blur-md",
+            "border border-slate-200/70",
             "transition-all duration-500 ease-out",
-            "hover:shadow-2xl hover:-translate-y-2 hover:scale-[1.02]",
+            "hover:shadow-lg hover:-translate-y-0.5",
             colorScheme.glow,
-            "animate-in fade-in-0 slide-in-from-bottom-6 duration-700"
+            "animate-fade-in-up",
+            `stagger-${Math.min(index + 1, 5)}`
         )}>
             {/* Gradient background overlay */}
             <div className={cn(
@@ -108,52 +114,65 @@ export function KPICard({
                 colorScheme.shimmer
             )} />
 
-            {/* Subtle geometric decoration */}
-            <div className="absolute top-0 right-0 w-24 h-24 opacity-5">
-                <div className="absolute inset-0 bg-gradient-to-br from-gray-900 to-transparent rounded-full blur-xl transform rotate-45" />
-            </div>
-
             <CardHeader className="relative pb-2">
-                <CardTitle className="text-sm font-bold text-gray-800 uppercase tracking-wider flex items-center gap-2">
-                    <span className={cn(
-                        "w-1.5 h-1.5 rounded-full",
-                        colorScheme.dot,
-                        (status === "success" || status === "warning" || status === "danger") && "animate-pulse"
-                    )} />
-                    {title}
+                <CardTitle className="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                        <span className={cn(
+                            "w-1.5 h-1.5 rounded-full flex-shrink-0",
+                            colorScheme.dot,
+                            (status === "success" || status === "warning" || status === "danger") && "animate-pulse"
+                        )} />
+                        {title}
+                    </div>
+                    {icon && <div className="text-slate-400">{icon}</div>}
                 </CardTitle>
             </CardHeader>
 
             <CardContent className="relative">
-                {/* Main value with enhanced typography */}
-                <div className="flex items-baseline gap-2 mb-4">
+                {/* Main value */}
+                <div className="flex items-baseline gap-2 mb-2">
                     <span className={cn(
-                        "text-4xl font-black tracking-tighter",
-                        "bg-gradient-to-br from-gray-900 via-gray-800 to-gray-600 bg-clip-text text-transparent",
-                        "group-hover:from-gray-800 group-hover:via-gray-700 group-hover:to-gray-500",
+                        "text-3xl font-black tracking-tight",
+                        "bg-gradient-to-br from-slate-900 via-slate-800 to-slate-600 bg-clip-text text-transparent",
                         "transition-all duration-300"
                     )}>
                         {value}
                     </span>
                     {unit && (
-                        <span className="text-lg font-semibold text-gray-500">
+                        <span className="text-sm font-semibold text-slate-400">
                             {unit}
                         </span>
                     )}
                 </div>
 
-                {/* Trend indicators with glassmorphism badges */}
+                {/* Target progress micro-bar */}
+                {progressPercent !== null && target !== undefined && (
+                    <div className="mb-3">
+                        <div className="progress-micro-bar">
+                            <div
+                                className={cn("progress-fill", colorScheme.progressBar)}
+                                style={{ width: `${progressPercent}%` }}
+                            />
+                        </div>
+                        <div className="flex justify-between mt-0.5">
+                            <span className="text-[10px] text-slate-400">{Math.round(progressPercent)}%</span>
+                            <span className="text-[10px] text-slate-400">cible: {target}{unit}</span>
+                        </div>
+                    </div>
+                )}
+
+                {/* Trend indicators */}
                 {(trend || change !== undefined) && (
-                    <div className="flex items-center gap-2 mb-4">
+                    <div className="flex items-center gap-2 mb-3">
                         <div className={cn(
-                            "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold",
-                            "backdrop-blur-sm border shadow-sm",
-                            "transition-all duration-300 hover:scale-105",
+                            "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold",
+                            "border shadow-sm",
+                            "transition-all duration-300",
                             trendBadgeColors[getTrendColor()]
                         )}>
-                            {trend === "up" && <TrendingUp className="h-4 w-4" />}
-                            {trend === "down" && <TrendingDown className="h-4 w-4" />}
-                            {(trend === "stable" || trend === "neutral") && <Minus className="h-4 w-4" />}
+                            {trend === "up" && <TrendingUp className="h-3.5 w-3.5" />}
+                            {trend === "down" && <TrendingDown className="h-3.5 w-3.5" />}
+                            {(trend === "stable" || trend === "neutral") && <Minus className="h-3.5 w-3.5" />}
 
                             {change !== undefined && (
                                 <span>
@@ -161,7 +180,6 @@ export function KPICard({
                                 </span>
                             )}
 
-                            {/* Legacy trend display */}
                             {typeof trend === 'string' && !["up", "down", "stable", "neutral"].includes(trend) && (
                                 <span>{trend}</span>
                             )}
@@ -169,32 +187,30 @@ export function KPICard({
                     </div>
                 )}
 
-                {/* Additional info with modern design */}
+                {/* Objective & Previous values */}
                 {(target !== undefined || previous !== undefined) && (
-                    <div className="space-y-2 pt-4 border-t border-gray-200/60">
-                        {target !== undefined && (
-                            <div className="flex items-center justify-between text-xs group/item">
-                                <span className="text-gray-600 font-semibold flex items-center gap-1.5">
+                    <div className="space-y-1.5 pt-3 border-t border-slate-200/50">
+                        <div className="flex items-center gap-4">
+                            {target !== undefined && (
+                                <div className="flex items-center gap-1.5 text-[11px]">
                                     <div className="w-1 h-1 rounded-full bg-blue-500" />
-                                    Objectif
-                                </span>
-                                <span className="text-gray-900 font-bold">{target}{unit}</span>
-                            </div>
-                        )}
-                        {previous !== undefined && (
-                            <div className="flex items-center justify-between text-xs group/item">
-                                <span className="text-gray-600 font-semibold flex items-center gap-1.5">
-                                    <div className="w-1 h-1 rounded-full bg-purple-500" />
-                                    Précédent
-                                </span>
-                                <span className="text-gray-900 font-bold">{previous}{unit}</span>
-                            </div>
-                        )}
+                                    <span className="text-slate-500 font-medium">Objectif</span>
+                                    <span className="text-slate-800 font-bold">{target}{unit}</span>
+                                </div>
+                            )}
+                            {previous !== undefined && (
+                                <div className="flex items-center gap-1.5 text-[11px]">
+                                    <div className="w-1 h-1 rounded-full bg-violet-500" />
+                                    <span className="text-slate-500 font-medium">Préc.</span>
+                                    <span className="text-slate-800 font-bold">{previous}{unit}</span>
+                                </div>
+                            )}
+                        </div>
                     </div>
                 )}
 
                 {description && (
-                    <p className="text-xs text-gray-600 mt-4 leading-relaxed font-medium">{description}</p>
+                    <p className="text-xs text-slate-500 mt-3 leading-relaxed font-medium">{description}</p>
                 )}
             </CardContent>
         </Card>

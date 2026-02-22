@@ -10,7 +10,7 @@
 "use client"
 
 import { useState } from "react"
-import { UserPlus } from "lucide-react"
+import { UserPlus, AlertCircle } from "lucide-react"
 import { TechniciansKPICards } from "./components/TechniciansKPICards"
 import { TechniciansTable } from "./components/TechniciansTable"
 import { AddTechnicianModal } from "./components/AddTechnicianModal"
@@ -86,22 +86,22 @@ export default function TechniciansPage() {
     }
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50">
-            <div className="max-w-[1600px] mx-auto p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-8">
+        <div className="min-h-screen bg-gradient-to-br from-slate-100 via-white to-slate-50 animate-in fade-in slide-in-from-bottom-2 duration-500">
+            <div className="max-w-[1600px] mx-auto p-4 sm:p-6 lg:p-8 space-y-8 sm:space-y-10">
                 {/* Header */}
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 lg:gap-6">
-                    <div className="space-y-1">
-                        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-gray-900">
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 lg:gap-6 border-b border-slate-200 pb-6 mb-2">
+                    <div className="space-y-2">
+                        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-slate-900">
                             Gestion des techniciens
                         </h1>
-                        <p className="text-sm sm:text-base text-gray-600">
-                            Administration opérationnelle des utilisateurs de saisie
+                        <p className="text-sm sm:text-base text-slate-500 font-medium">
                         </p>
                     </div>
 
                     <button
                         onClick={() => setShowAddModal(true)}
-                        className="flex items-center gap-2 px-4 py-2.5 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 active:bg-emerald-800 transition-all shadow-sm hover:shadow-md"
+                        disabled={actionLoading}
+                        className="flex items-center gap-2 px-5 py-2.5 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 active:bg-emerald-800 transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed font-medium"
                     >
                         <UserPlus className="h-4 w-4" />
                         <span>Ajouter un technicien</span>
@@ -110,30 +110,37 @@ export default function TechniciansPage() {
 
                 {/* Error Banner */}
                 {error && (
-                    <div className="bg-rose-50 border border-rose-200 rounded-xl p-4 sm:p-5 text-rose-900 shadow-sm">
-                        <p className="font-semibold text-sm sm:text-base">Erreur de chargement</p>
-                        <p className="text-xs sm:text-sm mt-1">{error.message}</p>
+                    <div className="bg-rose-50 border-l-4 border-rose-500 rounded-r-xl p-4 sm:p-5 text-rose-900 shadow-sm flex items-start sm:items-center justify-between gap-4 animate-in fade-in slide-in-from-top-2">
+                        <div className="flex items-start sm:items-center gap-3">
+                            <AlertCircle className="h-5 w-5 text-rose-600 mt-0.5 sm:mt-0 flex-shrink-0" />
+                            <div>
+                                <p className="font-semibold text-sm sm:text-base">Erreur de chargement</p>
+                                <p className="text-xs sm:text-sm mt-1">{error.message}</p>
+                            </div>
+                        </div>
+                        <button
+                            onClick={() => fetchData()}
+                            className="px-3 py-1.5 bg-white text-rose-700 text-sm font-medium rounded-lg border border-rose-200 hover:bg-rose-50 transition-colors shadow-sm whitespace-nowrap"
+                        >
+                            Réessayer
+                        </button>
                     </div>
                 )}
 
                 {/* KPI Cards */}
-                <section className="space-y-4">
-                    <div className="flex items-center gap-2">
-                        <div className="h-1 w-1 rounded-full bg-emerald-600"></div>
-                        <h2 className="text-sm font-semibold text-gray-700 uppercase tracking-wider">
-                            Indicateurs de Synthèse
-                        </h2>
+                <section className="bg-white/80 backdrop-blur-md rounded-2xl border border-slate-200/70 shadow-lg p-6 lg:p-8 space-y-6">
+                    <div className="mb-2 pb-4 border-b border-slate-100">
+                        <h2 className="text-lg font-bold text-slate-800">Indicateurs de Synthèse</h2>
+                        <p className="text-sm text-slate-500 mt-1">Vue consolidée des comptes de saisie</p>
                     </div>
                     <TechniciansKPICards stats={stats} loading={loading} />
                 </section>
 
                 {/* Technicians Table */}
-                <section className="space-y-4">
-                    <div className="flex items-center gap-2">
-                        <div className="h-1 w-1 rounded-full bg-blue-600"></div>
-                        <h2 className="text-sm font-semibold text-gray-700 uppercase tracking-wider">
-                            Liste des Techniciens
-                        </h2>
+                <section className="bg-white/80 backdrop-blur-md rounded-2xl border border-slate-200/70 shadow-lg p-6 lg:p-8 space-y-6">
+                    <div className="mb-2 pb-4 border-b border-slate-100">
+                        <h2 className="text-lg font-bold text-slate-800">Liste des Techniciens</h2>
+                        <p className="text-sm text-slate-500 mt-1">Administration et supervision des utilisateurs</p>
                     </div>
                     <TechniciansTable
                         technicians={technicians}
@@ -141,6 +148,7 @@ export default function TechniciansPage() {
                         onViewDetail={handleViewDetail}
                         onToggleStatus={handleToggleStatus}
                         onDelete={handleDeleteClick}
+                        onRefresh={fetchData}
                     />
                 </section>
             </div>

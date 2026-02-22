@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Incident } from '@/types/incident';
 import { cn } from '@/lib/utils';
+import { AlertCircle, Edit2, Trash2, CheckCircle, ClipboardList } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 interface IncidentTableProps {
     incidents: Incident[];
@@ -17,6 +19,13 @@ const IncidentTable: React.FC<IncidentTableProps> = ({
     onResolve,
     onDelete
 }) => {
+    // 11️⃣ Légère animation fade-in de la table au mount
+    const [mounted, setMounted] = useState(false);
+    useEffect(() => {
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        const timer = setTimeout(() => setMounted(true), 10);
+        return () => clearTimeout(timer);
+    }, []);
 
     const formatDate = (dateString: string) => {
         if (!dateString) return '-';
@@ -34,159 +43,209 @@ const IncidentTable: React.FC<IncidentTableProps> = ({
         return new Date(dateString).toLocaleDateString('fr-FR', formattingOptions);
     }
 
+    // 4️⃣ Harmonisation des Badges Criticité
     const getCriticiteColor = (criticite: string) => {
         switch (criticite) {
-            case 'Critique': return 'text-red-700 bg-red-50 border-red-100';
-            case 'Élevé': return 'text-orange-700 bg-orange-50 border-orange-100';
-            case 'Moyen': return 'text-yellow-700 bg-yellow-50 border-yellow-100';
-            case 'Faible': return 'text-gray-700 bg-gray-50 border-gray-100';
-            default: return 'text-gray-700 bg-gray-50 border-gray-100';
+            case 'Critique': return 'text-rose-700 bg-rose-50 border-rose-200';
+            case 'Élevé': return 'text-amber-700 bg-amber-50 border-amber-200';
+            case 'Moyen': return 'text-yellow-700 bg-yellow-50 border-yellow-200';
+            case 'Faible': return 'text-slate-600 bg-slate-100 border-slate-200';
+            default: return 'text-slate-600 bg-slate-100 border-slate-200';
         }
     };
 
+    // 5️⃣ Harmonisation Badges Statut
     const getStatutBadge = (statut: string) => {
+        const baseClasses = "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border";
         switch (statut) {
-            case 'Ouvert': return <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 border border-gray-200">Ouvert</span>;
-            case 'En cours': return <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-50 text-red-700 border border-red-100">En cours</span>;
-            case 'En attente': return <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-50 text-purple-700 border border-purple-100">En attente</span>;
-            case 'Résolu': return <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-50 text-green-700 border border-green-100">Résolu</span>;
+            case 'Ouvert': return <span className={`${baseClasses} bg-slate-100 text-slate-800 border-slate-200`}>Ouvert</span>;
+            case 'En cours': return <span className={`${baseClasses} bg-amber-50 text-amber-700 border-amber-200`}>En cours</span>;
+            case 'En attente': return <span className={`${baseClasses} bg-violet-50 text-violet-700 border-violet-200`}>En attente</span>;
+            case 'Résolu': return <span className={`${baseClasses} bg-emerald-50 text-emerald-700 border-emerald-200`}>Résolu</span>;
             default: return null;
         }
     };
 
+    // 🔟 Loading State – Skeleton Professionnel
     if (isLoading) {
         return (
-            <div className="w-full h-64 flex items-center justify-center">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-red-600"></div>
+            <div className="w-full bg-white/90 backdrop-blur-sm border border-slate-200/70 rounded-2xl shadow-xl overflow-hidden p-4 space-y-4">
+                {/* Header skeleton */}
+                <div className="flex gap-4 mb-6 px-2">
+                    {[1, 2, 3, 4, 5, 6].map((i) => (
+                        <div key={`th-${i}`} className="h-4 bg-slate-200/60 rounded flex-1 animate-pulse"></div>
+                    ))}
+                </div>
+                {/* Rows skeleton */}
+                {[1, 2, 3, 4, 5].map((i) => (
+                    <div key={`row-${i}`} className="flex gap-4 items-center px-2 py-3 bg-slate-50 border-b border-slate-100 rounded-xl">
+                        <div className="h-10 bg-slate-200/60 rounded-lg w-[120px] animate-pulse"></div>
+                        <div className="h-10 bg-slate-200/60 rounded-lg w-[150px] animate-pulse"></div>
+                        <div className="h-10 bg-slate-200/60 rounded-lg w-[100px] animate-pulse"></div>
+                        <div className="h-10 bg-slate-200/60 rounded-lg flex-1 animate-pulse"></div>
+                        <div className="h-10 bg-slate-200/60 rounded-lg w-[120px] animate-pulse"></div>
+                        <div className="h-10 bg-slate-200/60 rounded-lg w-[100px] animate-pulse"></div>
+                    </div>
+                ))}
             </div>
         );
     }
 
+    // 9️⃣ Empty State – Version Premium
     if (incidents.length === 0) {
         return (
-            <div className="w-full h-64 flex flex-col items-center justify-center text-gray-500 bg-white rounded-xl border border-gray-100">
-                <p>Aucun incident trouvé</p>
+            <div className="w-full h-72 flex flex-col items-center justify-center space-y-3 text-slate-500 bg-white border border-slate-200 rounded-2xl shadow-sm">
+                <ClipboardList className="h-16 w-16 text-slate-300 mb-2" strokeWidth={1.5} />
+                <h3 className="text-lg font-medium text-slate-700">Aucun incident trouvé</h3>
+                <p className="text-sm text-slate-500 text-center max-w-md">Modifiez les filtres ou enregistrez un nouvel incident pour voir les données apparaitre ici.</p>
             </div>
         );
     }
 
+    // 2️⃣ Card Container – Niveau Enterprise
     return (
-        <div className="overflow-hidden bg-white border border-gray-100 rounded-xl shadow-sm">
-            <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                    <thead>
-                        <tr className="bg-gray-50/50 border-b border-gray-100">
-                            <th className="px-6 py-4 font-medium text-gray-500 w-[140px]">Date/ID</th>
-                            <th className="px-6 py-4 font-medium text-gray-500">Ligne & Équipement</th>
-                            <th className="px-6 py-4 font-medium text-gray-500">Type & Criticité</th>
-                            <th className="px-6 py-4 font-medium text-gray-500 max-w-[300px]">Problème</th>
-                            <th className="px-6 py-4 font-medium text-gray-500">Responsable</th>
-                            <th className="px-6 py-4 font-medium text-gray-500 text-center">Statut</th>
-                            <th className="px-6 py-4 font-medium text-gray-500 text-right">Actions</th>
+        <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: mounted ? 1 : 0, y: mounted ? 0 : 10 }}
+            transition={{ duration: 0.4, ease: "easeOut" }}
+            className="bg-white/90 backdrop-blur-sm border border-slate-200/70 rounded-2xl shadow-xl overflow-hidden"
+        >
+            {/* 11️⃣ Scroll horizontal avec gradient shadow si overflow */}
+            <div className="overflow-x-auto relative pb-2 pt-2 px-1">
+                <table className="w-full text-left text-sm border-collapse">
+                    {/* 3️⃣ Header Table – Plus Structuré */}
+                    <thead className="bg-slate-50 border-b border-slate-300">
+                        <tr>
+                            <th className="px-6 py-4 uppercase tracking-wider text-xs text-slate-500 font-semibold w-[140px]">Date/ID</th>
+                            <th className="px-6 py-4 uppercase tracking-wider text-xs text-slate-500 font-semibold">Ligne & Équipement</th>
+                            <th className="px-6 py-4 uppercase tracking-wider text-xs text-slate-500 font-semibold">Type & Criticité</th>
+                            <th className="px-6 py-4 uppercase tracking-wider text-xs text-slate-500 font-semibold max-w-[300px]">Problème</th>
+                            <th className="px-6 py-4 uppercase tracking-wider text-xs text-slate-500 font-semibold text-center">Statut</th>
+                            <th className="px-6 py-4 uppercase tracking-wider text-xs text-slate-500 font-semibold">Responsable</th>
+                            <th className="px-6 py-4 uppercase tracking-wider text-xs text-slate-500 font-semibold text-right">Actions</th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-50">
-                        {incidents.map((incident) => (
-                            <tr key={incident.id} className="hover:bg-gray-50/50 transition-colors group">
+                    <tbody className="divide-y divide-slate-100">
+                        {incidents.map((incident) => {
+                            const isOverdue = new Date(incident.deadline) < new Date() && incident.statut !== 'Résolu';
 
-                                {/* Date & ID */}
-                                <td className="px-6 py-4">
-                                    <div className="flex flex-col">
-                                        <span className="font-medium text-gray-900">
-                                            {formatDate(incident.date_declaration)}
-                                        </span>
-                                        <span className="text-xs text-gray-400 font-mono mt-0.5">
-                                            {incident.id.slice(0, 8)}...
-                                        </span>
-                                    </div>
-                                </td>
-
-                                {/* Ligne & Equipement */}
-                                <td className="px-6 py-4">
-                                    <div className="flex flex-col">
-                                        <div className="flex items-center text-gray-900 font-medium">
-                                            {incident.equipement}
-                                        </div>
-                                        <span className="text-xs text-gray-500 mt-0.5">{incident.ligne}</span>
-                                    </div>
-                                </td>
-
-                                {/* Type & Criticité */}
-                                <td className="px-6 py-4">
-                                    <div className="flex flex-col space-y-1.5">
-                                        <span className="text-gray-700">{incident.type_incident}</span>
-                                        <span className={cn("inline-flex self-start items-center px-2 py-0.5 rounded text-[10px] font-semibold border uppercase tracking-wide", getCriticiteColor(incident.criticite))}>
-                                            {incident.criticite}
-                                        </span>
-                                    </div>
-                                </td>
-
-                                {/* Description */}
-                                <td className="px-6 py-4 max-w-[300px]">
-                                    <p className="text-gray-600 line-clamp-2" title={incident.description_probleme}>
-                                        {incident.description_probleme}
-                                    </p>
-                                </td>
-
-                                {/* Responsable & Deadline */}
-                                <td className="px-6 py-4">
-                                    <div className="flex flex-col">
-                                        <div className="flex items-center text-gray-900">
-                                            {incident.responsable}
-                                        </div>
-                                        <div className={cn("flex items-center text-xs mt-1",
-                                            new Date(incident.deadline) < new Date() && incident.statut !== 'Résolu' ? "text-red-500 font-medium" : "text-gray-500"
-                                        )}>
-                                            {formatDateLong(incident.deadline)}
-                                        </div>
-                                    </div>
-                                </td>
-
-                                {/* Statut & Résolution */}
-                                <td className="px-6 py-4 text-center">
-                                    <div className="flex flex-col items-center space-y-2">
-                                        {getStatutBadge(incident.statut)}
-
-                                        {incident.statut !== 'Résolu' && (
-                                            <button
-                                                onClick={() => onResolve(incident.id)}
-                                                className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center text-xs text-green-600 hover:text-green-700 font-medium mt-1"
-                                            >
-                                                Marquer résolu
-                                            </button>
-                                        )}
-                                        {incident.statut === 'Résolu' && (
-                                            <span className="text-[10px] text-green-600 flex items-center">
-                                                Clôturé le {incident.date_cloture ? formatCloture(incident.date_cloture) : '-'}
+                            return (
+                                // 1️⃣ Lignes – Perception Premium
+                                <tr
+                                    key={incident.id}
+                                    className="border-b border-slate-100 hover:bg-slate-50/80 transition-all duration-150 group hover:shadow-sm"
+                                >
+                                    {/* Date & ID */}
+                                    <td className="px-6 py-4 align-top">
+                                        <div className="flex flex-col">
+                                            <span className="font-medium text-slate-900 group-hover:text-primary transition-colors">
+                                                {formatDate(incident.date_declaration)}
                                             </span>
-                                        )}
-                                    </div>
-                                </td>
+                                            <span className="text-xs text-slate-400 font-mono mt-0.5">
+                                                {incident.id.slice(0, 8)}...
+                                            </span>
+                                        </div>
+                                    </td>
 
-                                {/* Actions */}
-                                <td className="px-6 py-4 text-right">
-                                    <div className="flex justify-end items-start space-x-1">
-                                        <button
-                                            onClick={() => onEdit(incident)}
-                                            className="px-2 py-1 text-xs text-gray-500 hover:text-red-600 hover:bg-red-50 rounded transition-colors"
-                                        >
-                                            Modifier
-                                        </button>
-                                        <button
-                                            onClick={() => onDelete(incident.id)}
-                                            className="px-2 py-1 text-xs text-gray-500 hover:text-red-600 hover:bg-red-50 rounded transition-colors"
-                                        >
-                                            Supprimer
-                                        </button>
-                                    </div>
-                                </td>
+                                    {/* Ligne & Equipement */}
+                                    <td className="px-6 py-4 align-top">
+                                        <div className="flex flex-col">
+                                            <span className="text-slate-900 font-medium">
+                                                {incident.equipement}
+                                            </span>
+                                            <span className="text-xs text-slate-500 mt-0.5">{incident.ligne}</span>
+                                        </div>
+                                    </td>
 
-                            </tr>
-                        ))}
+                                    {/* Type & Criticité */}
+                                    <td className="px-6 py-4 align-top">
+                                        <div className="flex flex-col items-start space-y-2">
+                                            <span className="text-slate-700">{incident.type_incident}</span>
+                                            <span className={cn(
+                                                "inline-flex self-start items-center px-2 py-0.5 rounded text-[10px] font-semibold border uppercase tracking-wide",
+                                                getCriticiteColor(incident.criticite)
+                                            )}>
+                                                {incident.criticite}
+                                            </span>
+                                        </div>
+                                    </td>
+
+                                    {/* Description */}
+                                    <td className="px-6 py-4 max-w-[300px] align-top">
+                                        <div className="text-slate-600 line-clamp-2 pr-4 leading-relaxed" title={incident.description_probleme}>
+                                            {incident.description_probleme}
+                                        </div>
+                                    </td>
+
+                                    {/* Statut & Résolution */}
+                                    <td className="px-6 py-4 align-top text-center border-l border-r border-slate-50 bg-slate-50/30">
+                                        <div className="flex flex-col items-center justify-center h-full space-y-2.5">
+                                            {getStatutBadge(incident.statut)}
+
+                                            {/* 8️⃣ Bouton “Marquer résolu” – Amélioration */}
+                                            {incident.statut !== 'Résolu' && (
+                                                <button
+                                                    onClick={() => onResolve(incident.id)}
+                                                    className="opacity-0 group-hover:opacity-100 transition-all duration-200 flex items-center justify-center text-xs text-emerald-600 hover:text-emerald-700 font-medium focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-emerald-500 rounded px-1 outline-none"
+                                                >
+                                                    <CheckCircle className="w-3.5 h-3.5 mr-1" />
+                                                    Résoudre
+                                                </button>
+                                            )}
+                                            {incident.statut === 'Résolu' && (
+                                                <span className="text-[10px] text-emerald-600/80 flex items-center pt-1 font-medium">
+                                                    Le {incident.date_cloture ? formatCloture(incident.date_cloture) : '-'}
+                                                </span>
+                                            )}
+                                        </div>
+                                    </td>
+
+                                    {/* Responsable & Deadline */}
+                                    <td className="px-6 py-4 align-top">
+                                        <div className="flex flex-col">
+                                            <div className="flex items-center text-slate-900 font-medium whitespace-nowrap">
+                                                {incident.responsable}
+                                            </div>
+                                            {/* 6️⃣ Deadline – Signal Métier Plus Intelligent */}
+                                            <div className={cn(
+                                                "flex items-center text-xs mt-1.5 whitespace-nowrap",
+                                                isOverdue ? "text-rose-600 font-semibold" : "text-slate-500"
+                                            )}>
+                                                {isOverdue && <AlertCircle className="w-3.5 h-3.5 mr-1.5 inline-block text-rose-500" />}
+                                                {formatDateLong(incident.deadline)}
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    {/* 7️⃣ Actions – Niveau Enterprise */}
+                                    <td className="px-6 py-4 align-top text-right">
+                                        <div className="flex justify-end items-center space-x-2">
+                                            <button
+                                                onClick={() => onEdit(incident)}
+                                                title="Modifier"
+                                                className="p-2 text-slate-500 hover:text-slate-800 rounded-lg border border-transparent hover:border-slate-200 hover:bg-slate-100 transition-all duration-150 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none"
+                                                aria-label="Modifier l'incident"
+                                            >
+                                                <Edit2 className="w-4 h-4" />
+                                            </button>
+                                            <button
+                                                onClick={() => onDelete(incident.id)}
+                                                title="Supprimer"
+                                                className="p-2 text-slate-400 hover:text-rose-600 rounded-lg border border-transparent hover:border-rose-100 hover:bg-rose-50 transition-all duration-150 focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:outline-none"
+                                                aria-label="Supprimer l'incident"
+                                            >
+                                                <Trash2 className="w-4 h-4" />
+                                            </button>
+                                        </div>
+                                    </td>
+
+                                </tr>
+                            );
+                        })}
                     </tbody>
                 </table>
             </div>
-        </div>
+        </motion.div>
     );
 };
 

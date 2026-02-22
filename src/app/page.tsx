@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
+import Image from "next/image"
 import { motion } from "framer-motion"
 import { Button } from "@/components/ui/Button"
 import { Input } from "@/components/ui/Input"
@@ -53,11 +54,17 @@ export default function LoginPage() {
         transition={{ duration: 0.5 }}
         className="z-10 w-full max-w-md px-4"
       >
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-primary tracking-tight mb-2">
-            Ctrack<span className="text-foreground">.</span>
-          </h1>
-          <p className="text-lg text-gray-600 font-medium">See. Predict. Perform.</p>
+        <div className="text-center flex flex-col items-center justify-center">
+          <div className="relative w-80 h-50">
+            <Image
+              src="/Ctrack_login.png"
+              alt="Logo"
+              fill
+              className="object-contain"
+              priority
+            />
+          </div>
+          {/*<p className="text-lg text-gray-600 font-medium">See. Predict. Perform.</p>*/}
         </div>
 
         <Card className="border-gray-200 shadow-xl bg-white/80 backdrop-blur-sm">
@@ -132,7 +139,7 @@ export default function LoginPage() {
         </Card>
 
         <p className="mt-8 text-center text-xs text-gray-400">
-          © 2025 Coca-Cola Industrial Solutions. All rights reserved.
+          © 2026 Coca-Cola Industrial Solutions. All rights reserved.
         </p>
       </motion.div>
     </div>

@@ -163,3 +163,55 @@ export const authApi = {
         return response.json()
     }
 }
+
+// Profile API
+export const profileApi = {
+    async getProfile(userId: number): Promise<Record<string, unknown>> {
+        const token = localStorage.getItem('token')
+        const response = await fetch(`${API_BASE_URL}/users/${userId}/profile`, {
+            headers: { 'Authorization': `Bearer ${token}` },
+        })
+
+        if (!response.ok) {
+            throw new Error(`Failed to fetch profile: ${response.statusText}`)
+        }
+
+        return response.json()
+    },
+
+    async updateProfile(userId: number, data: Record<string, string>): Promise<Record<string, unknown>> {
+        const token = localStorage.getItem('token')
+        const response = await fetch(`${API_BASE_URL}/users/${userId}/profile`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`,
+            },
+            body: JSON.stringify(data),
+        })
+
+        if (!response.ok) {
+            throw new Error(`Failed to update profile: ${response.statusText}`)
+        }
+
+        return response.json()
+    },
+
+    async changePassword(userId: number, data: { current_password: string, new_password: string }): Promise<Record<string, unknown>> {
+        const token = localStorage.getItem('token')
+        const response = await fetch(`${API_BASE_URL}/users/${userId}/password`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`,
+            },
+            body: JSON.stringify(data),
+        })
+
+        if (!response.ok) {
+            throw new Error(`Failed to change password: ${response.statusText}`)
+        }
+
+        return response.json()
+    },
+}

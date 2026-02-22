@@ -1,14 +1,15 @@
 "use client"
-
-import { Search, User, ChevronDown, LogOut, Settings } from "lucide-react"
+import { Search, User, ChevronDown, LogOut } from "lucide-react"
 import { Input } from "@/components/ui/Input"
 import { useAuth } from "@/context/AuthContext"
 import { useState } from "react"
+import { useRouter } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
 import { NotificationBell } from "@/components/notifications/NotificationBell"
 
 export function Header() {
     const { user, logout } = useAuth()
+    const router = useRouter()
     const [isProfileOpen, setIsProfileOpen] = useState(false)
 
     // Helper to get initials
@@ -86,13 +87,12 @@ export function Header() {
                                     </p>
                                 </div>
                                 <div className="p-1">
-                                    <button className="w-full flex items-center px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-lg transition-colors">
+                                    <button
+                                        onClick={() => { router.push('/dashboard/profile'); setIsProfileOpen(false) }}
+                                        className="w-full flex items-center px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-lg transition-colors"
+                                    >
                                         <User className="h-4 w-4 mr-2" />
                                         Mon Profil
-                                    </button>
-                                    <button className="w-full flex items-center px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-lg transition-colors">
-                                        <Settings className="h-4 w-4 mr-2" />
-                                        Paramètres
                                     </button>
                                     <div className="h-px bg-gray-100 my-1" />
                                     <button

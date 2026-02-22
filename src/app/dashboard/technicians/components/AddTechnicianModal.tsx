@@ -52,21 +52,21 @@ export function AddTechnicianModal({ isOpen, onClose, onSubmit }: AddTechnicianM
     if (!isOpen) return null
 
     return (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-xl shadow-2xl max-w-md w-full animate-in fade-in-0 zoom-in-95 duration-200">
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 transition-all">
+            <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full animate-in fade-in zoom-in-95 duration-300 ease-out">
                 {/* Header */}
-                <div className="flex items-center justify-between p-6 border-b border-gray-200">
+                <div className="flex items-center justify-between p-6 border-b border-slate-100">
                     <div className="flex items-center gap-3">
                         <div className="p-2 bg-emerald-100 rounded-lg">
                             <UserPlus className="h-5 w-5 text-emerald-600" />
                         </div>
-                        <h2 className="text-xl font-bold text-gray-900">Ajouter un technicien</h2>
+                        <h2 className="text-xl font-bold text-slate-900">Ajouter un technicien</h2>
                     </div>
                     <button
                         onClick={onClose}
-                        className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                        className="p-2 hover:bg-slate-100 rounded-xl transition-colors text-slate-400 hover:text-slate-600"
                     >
-                        <X className="h-5 w-5 text-gray-500" />
+                        <X className="h-5 w-5" />
                     </button>
                 </div>
 
@@ -79,7 +79,7 @@ export function AddTechnicianModal({ isOpen, onClose, onSubmit }: AddTechnicianM
                     )}
 
                     <div>
-                        <label htmlFor="username" className="block text-sm font-medium text-gray-700 mb-2">
+                        <label htmlFor="username" className="block text-sm font-semibold text-slate-700 mb-2">
                             Nom d'utilisateur *
                         </label>
                         <input
@@ -87,7 +87,7 @@ export function AddTechnicianModal({ isOpen, onClose, onSubmit }: AddTechnicianM
                             type="text"
                             value={username}
                             onChange={(e) => setUsername(e.target.value)}
-                            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                            className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all font-medium text-slate-900"
                             placeholder="ex: jdupont"
                             required
                             disabled={loading}
@@ -95,7 +95,7 @@ export function AddTechnicianModal({ isOpen, onClose, onSubmit }: AddTechnicianM
                     </div>
 
                     <div>
-                        <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
+                        <label htmlFor="password" className="block text-sm font-semibold text-slate-700 mb-2">
                             Mot de passe initial *
                         </label>
                         <input
@@ -103,7 +103,7 @@ export function AddTechnicianModal({ isOpen, onClose, onSubmit }: AddTechnicianM
                             type="password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-                            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                            className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all font-medium text-slate-900"
                             placeholder="Minimum 6 caractères"
                             required
                             disabled={loading}
@@ -111,18 +111,18 @@ export function AddTechnicianModal({ isOpen, onClose, onSubmit }: AddTechnicianM
                     </div>
 
                     {/* Actions */}
-                    <div className="flex items-center justify-end gap-3 pt-4">
+                    <div className="flex items-center justify-end gap-3 pt-6 border-t border-slate-100 mt-2">
                         <button
                             type="button"
                             onClick={onClose}
-                            className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+                            className="px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors"
                             disabled={loading}
                         >
                             Annuler
                         </button>
                         <button
                             type="submit"
-                            className="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="px-5 py-2.5 text-sm font-semibold bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 active:bg-emerald-800 transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0"
                             disabled={loading}
                         >
                             {loading ? "Création..." : "Créer"}

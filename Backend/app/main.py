@@ -63,6 +63,11 @@ async def lifespan(app: FastAPI):
     """
     # Startup: Create database tables
     print("Starting CTrack API...")
+    
+    # Store the main event loop for background WebSocket pushes
+    # so sync endpoints can dispatch async tasks.
+    ws_manager.loop = asyncio.get_running_loop()
+
     print(f"Database: {settings.DATABASE_URL.split('@')[1] if '@' in settings.DATABASE_URL else 'configured'}")
     
     # Create tables (only for development - use Alembic in production)

@@ -17,6 +17,8 @@ class ConnectionManager:
 
     def __init__(self):
         self.active_connections: Dict[int, WebSocket] = {}
+        self.loop = None  # Will be set in main.py lifespan
+
 
     async def connect(self, user_id: int, websocket: WebSocket):
         """Accept and register a WebSocket connection for a user."""

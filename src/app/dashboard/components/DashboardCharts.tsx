@@ -1,6 +1,6 @@
 "use client"
 
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/Card"
+import { CardContent, CardDescription } from "@/components/ui/Card"
 import {
     ResponsiveContainer,
     AreaChart,
@@ -27,52 +27,75 @@ export function TimeSeriesChart({
     title,
     description,
     metricKey,
-    color = "#10b981", // emerald-500
+    color = "#059669",
     unit = ""
 }: TimeSeriesChartProps) {
     return (
-        <>
-            <CardHeader>
-                <CardTitle>{title}</CardTitle>
-                {description && <CardDescription>{description}</CardDescription>}
-            </CardHeader>
-            <CardContent className="h-[320px] w-full">
+        <div className="chart-watermark relative">
+            {/* Enterprise Chart Header */}
+            <div className="flex items-center justify-between px-8 pt-6 pb-4">
+                <div>
+                    <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wide">{title}</h3>
+                    {description && (
+                        <p className="text-xs text-slate-400 mt-0.5 font-medium">{description}</p>
+                    )}
+                </div>
+                <select className="text-xs font-medium text-slate-500 bg-slate-50 border border-slate-200/70 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-slate-300 cursor-pointer hover:bg-slate-100 transition-colors">
+                    <option>7 derniers jours</option>
+                    <option>30 derniers jours</option>
+                    <option>90 derniers jours</option>
+                    <option>Personnalisé</option>
+                </select>
+            </div>
+
+            {/* Separator */}
+            <div className="mx-8 border-t border-slate-100" />
+
+            {/* Chart Area */}
+            <div className="h-[320px] w-full px-8 pt-4 pb-6 relative z-[1]">
                 <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={data} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
+                    <AreaChart data={data} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                         <defs>
                             <linearGradient id={`color-${metricKey}`} x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="5%" stopColor={color} stopOpacity={0.3} />
+                                <stop offset="5%" stopColor={color} stopOpacity={0.25} />
                                 <stop offset="95%" stopColor={color} stopOpacity={0} />
                             </linearGradient>
                         </defs>
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5e7eb" />
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" strokeOpacity={0.6} />
                         <XAxis
                             dataKey="date"
-                            stroke="#6b7280"
-                            fontSize={12}
+                            stroke="#94a3b8"
+                            fontSize={11}
                             tickLine={false}
                             axisLine={false}
                             tickFormatter={(value) => {
-                                // Format date based on length (simple heuristic)
                                 if (value.length > 10) return new Date(value).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
                                 return new Date(value).toLocaleDateString([], { day: '2-digit', month: '2-digit' })
                             }}
                         />
                         <YAxis
-                            stroke="#6b7280"
-                            fontSize={12}
+                            stroke="#94a3b8"
+                            fontSize={11}
                             tickLine={false}
                             axisLine={false}
                             tickFormatter={(value) => `${value}${unit}`}
                         />
                         <Tooltip
-                            contentStyle={{ backgroundColor: 'white', borderRadius: '8px', border: '1px solid #e5e7eb', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
-                            labelStyle={{ color: '#374151', marginBottom: '0.25rem' }}
+                            contentStyle={{
+                                backgroundColor: 'rgba(255,255,255,0.95)',
+                                backdropFilter: 'blur(8px)',
+                                borderRadius: '10px',
+                                border: '1px solid rgba(226,232,240,0.7)',
+                                boxShadow: '0 10px 25px -5px rgba(0,0,0,0.1)',
+                                padding: '10px 14px',
+                                fontSize: '12px'
+                            }}
+                            labelStyle={{ color: '#334155', marginBottom: '4px', fontWeight: 600 }}
                             formatter={(value: any) => [`${Number(value).toFixed(2)}${unit}`, title]}
                         />
                         <Area
                             type="monotone"
-                            dataKey="value" // The API returns 'value'
+                            dataKey="value"
                             stroke={color}
                             strokeWidth={2}
                             fillOpacity={1}
@@ -80,8 +103,8 @@ export function TimeSeriesChart({
                         />
                     </AreaChart>
                 </ResponsiveContainer>
-            </CardContent>
-        </>
+            </div>
+        </div>
     )
 }
 
@@ -93,30 +116,50 @@ export function CorrelationChart({ data }: CorrelationChartProps) {
     if (!data) return null;
 
     const chartData = [
-        { name: "Température", correlation: data.temperature_vs_efficiency, fill: Math.abs(data.temperature_vs_efficiency) > 0.5 ? "#ef4444" : "#f59e0b" },
-        { name: "Vibrations", correlation: data.vibration_vs_efficiency, fill: Math.abs(data.vibration_vs_efficiency) > 0.5 ? "#ef4444" : "#10b981" },
+        { name: "Température", correlation: data.temperature_vs_efficiency, fill: Math.abs(data.temperature_vs_efficiency) > 0.5 ? "#e11d48" : "#f59e0b" },
+        { name: "Vibrations", correlation: data.vibration_vs_efficiency, fill: Math.abs(data.vibration_vs_efficiency) > 0.5 ? "#e11d48" : "#059669" },
     ]
 
     return (
-        <>
-            <CardHeader>
-                <CardTitle>Analyse de Corrélation</CardTitle>
-                <CardDescription>Facteurs impactant le rendement (1.0 = Fort impact)</CardDescription>
-            </CardHeader>
-            <CardContent className="h-[250px] w-full">
+        <div className="chart-watermark relative h-full flex flex-col">
+            {/* Enterprise Chart Header */}
+            <div className="flex items-center justify-between px-8 pt-6 pb-4">
+                <div>
+                    <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wide">Analyse de Corrélation</h3>
+                    <p className="text-xs text-slate-400 mt-0.5 font-medium">Facteurs impactant le rendement (1.0 = Fort impact)</p>
+                </div>
+            </div>
+
+            {/* Separator */}
+            <div className="mx-8 border-t border-slate-100" />
+
+            {/* Chart Area */}
+            <div className="h-[250px] w-full px-8 pt-4 pb-2 relative z-[1] flex-1">
                 <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={chartData} layout="vertical" margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
-                        <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} />
-                        <XAxis type="number" domain={[-1, 1]} />
-                        <YAxis dataKey="name" type="category" width={100} />
-                        <Tooltip cursor={{ fill: 'transparent' }} />
-                        <Bar dataKey="correlation" radius={[0, 4, 4, 0]} barSize={30} />
+                    <BarChart data={chartData} layout="vertical" margin={{ top: 5, right: 10, left: 20, bottom: 5 }}>
+                        <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} stroke="#e2e8f0" strokeOpacity={0.6} />
+                        <XAxis type="number" domain={[-1, 1]} fontSize={11} stroke="#94a3b8" />
+                        <YAxis dataKey="name" type="category" width={100} fontSize={11} stroke="#94a3b8" />
+                        <Tooltip
+                            cursor={{ fill: 'transparent' }}
+                            contentStyle={{
+                                backgroundColor: 'rgba(255,255,255,0.95)',
+                                backdropFilter: 'blur(8px)',
+                                borderRadius: '10px',
+                                border: '1px solid rgba(226,232,240,0.7)',
+                                boxShadow: '0 10px 25px -5px rgba(0,0,0,0.1)',
+                                padding: '10px 14px',
+                                fontSize: '12px'
+                            }}
+                        />
+                        <Bar dataKey="correlation" radius={[0, 4, 4, 0]} barSize={28} />
                     </BarChart>
                 </ResponsiveContainer>
-                <div className="mt-4 text-xs text-gray-500 italic text-center">
-                    {data.interpretation}
-                </div>
-            </CardContent>
-        </>
+            </div>
+
+            <div className="px-8 pb-6 pt-2 text-[11px] text-slate-400 italic text-center border-t border-slate-100 mx-8 relative z-[1]">
+                {data.interpretation}
+            </div>
+        </div>
     )
 }

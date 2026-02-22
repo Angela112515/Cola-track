@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import Image from "next/image"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 import {
@@ -9,12 +10,9 @@ import {
     BarChart2,
     AlertTriangle,
     Zap,
-    MessageSquare,
-    Settings,
     LogOut,
     Menu,
     ChevronRight,
-    Layers,
     Users,
     ClipboardList
 } from "lucide-react"
@@ -30,8 +28,6 @@ const navItems = [
     // { name: "Visualisation", href: "/dashboard/analytics", icon: BarChart2 },
     { name: "Prédictions", href: "/dashboard/predictions", icon: AlertTriangle },
     // { name: "Performance", href: "/dashboard/energy", icon: Zap },
-    { name: "Communication", href: "/dashboard/chat", icon: MessageSquare },
-    { name: "Paramètres", href: "/dashboard/settings", icon: Settings },
 ]
 
 export function Sidebar() {
@@ -43,9 +39,8 @@ export function Sidebar() {
     const filteredNavItems = navItems.filter(item => {
         if (!user) return false
 
-        // Technician Access
         if (user.role === 'technician') {
-            return ['Saisie Données', 'Communication', 'Incidents'].includes(item.name)
+            return ['Saisie Données', 'Incidents'].includes(item.name)
         }
 
         // Manager Access
@@ -77,18 +72,21 @@ export function Sidebar() {
                 {/* Logo Area */}
                 <div className={cn(
                     "flex items-center h-20 px-6 border-b border-slate-700/50 transition-all duration-300",
-                    isCollapsed ? "justify-center px-0" : "justify-between"
+                    isCollapsed ? "justify-center px-0" : "justify-start"
                 )}>
-                    <div className="flex items-center space-x-2">
-                        <div className="bg-primary/20 p-2 rounded-lg">
-                            <Layers className="h-6 w-6 text-primary" />
-                        </div>
-                        {!isCollapsed && (
-                            <h1 className="text-2xl font-bold tracking-tight whitespace-nowrap">
-                                Ctrack<span className="text-primary">.</span>
-                            </h1>
-                        )}
-                    </div>
+                    <Link href="/dashboard" className="flex items-center hover:opacity-90 transition-opacity">
+                        <Image
+                            src="/logo_ctrack.png"
+                            alt="Ctrack Logo"
+                            width={180}
+                            height={52}
+                            className={cn(
+                                "object-contain transition-all duration-300",
+                                isCollapsed ? "w-18 h-18" : "w-auto h-38"
+                            )}
+                            priority
+                        />
+                    </Link>
                 </div>
 
                 {/* Navigation */}

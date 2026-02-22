@@ -48,15 +48,16 @@ def create_notification(
     db.commit()
     db.refresh(notif)
 
-    # Attempt async WebSocket push (fire-and-forget)
+    # Attempt async WebSocket push
     try:
-        loop = asyncio.get_event_loop()
-        if loop.is_running():
-            loop.create_task(_push_notification(notif))
-        else:
-            asyncio.run(_push_notification(notif))
+        loop = asyncio.get_running_loop()
+        loop.create_task(_push_notification(notif))
     except RuntimeError:
-        pass  # No event loop available (e.g., in sync context)
+        # No running event loop (e.g., in sync threadpool context)
+        # Use the global loop stored in ws_manager to safely dispatch the push
+        if hasattr(ws_manager, 'loop') and ws_manager.loop and ws_manager.loop.is_running():
+            asyncio.run_coroutine_threadsafe(_push_notification(notif), ws_manager.loop)
+
 
     return notif
 
