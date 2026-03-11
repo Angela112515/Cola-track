@@ -9,6 +9,7 @@ interface IncidentModalProps {
     onSave: (data: IncidentCreate | IncidentUpdate) => Promise<void>;
     incident?: Incident;
     isSaving?: boolean;
+    isViewMode?: boolean;
 }
 
 interface PlatformUser {
@@ -29,7 +30,7 @@ const CRITICITES = [
     { value: "Faible", label: "Faible (Amélioration)", color: "text-gray-600" }
 ];
 
-const IncidentModal: React.FC<IncidentModalProps> = ({ isOpen, onClose, onSave, incident, isSaving }) => {
+const IncidentModal: React.FC<IncidentModalProps> = ({ isOpen, onClose, onSave, incident, isSaving, isViewMode }) => {
     const [formData, setFormData] = useState<Partial<IncidentCreate>>({
         ligne: '',
         equipement: '',
@@ -173,7 +174,7 @@ const IncidentModal: React.FC<IncidentModalProps> = ({ isOpen, onClose, onSave, 
         <Modal
             isOpen={isOpen}
             onClose={onClose}
-            title={incident ? "Modifier l'Incident" : "Nouvel Incident"}
+            title={isViewMode ? "Détails de l'Incident" : incident ? "Modifier l'Incident" : "Nouvel Incident"}
             className="max-w-3xl"
         >
             <form onSubmit={handleSubmit} className="space-y-6">
@@ -186,7 +187,8 @@ const IncidentModal: React.FC<IncidentModalProps> = ({ isOpen, onClose, onSave, 
                             value={formData.ligne}
                             onChange={handleChange}
                             required
-                            className="w-full h-10 px-3 py-2 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                            disabled={isViewMode}
+                            className="w-full h-10 px-3 py-2 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent disabled:opacity-75 disabled:bg-gray-50"
                         >
                             <option value="">Sélectionner une ligne</option>
                             {LIGNES.map(l => <option key={l} value={l}>{l}</option>)}
@@ -201,7 +203,8 @@ const IncidentModal: React.FC<IncidentModalProps> = ({ isOpen, onClose, onSave, 
                             value={formData.equipement}
                             onChange={handleChange}
                             required
-                            className="w-full h-10 px-3 py-2 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                            disabled={isViewMode}
+                            className="w-full h-10 px-3 py-2 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent disabled:opacity-75 disabled:bg-gray-50"
                         >
                             <option value="">Sélectionner un équipement</option>
                             {EQUIPEMENTS.map(e => <option key={e} value={e}>{e}</option>)}
@@ -216,7 +219,8 @@ const IncidentModal: React.FC<IncidentModalProps> = ({ isOpen, onClose, onSave, 
                             value={formData.type_incident}
                             onChange={handleChange}
                             required
-                            className="w-full h-10 px-3 py-2 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                            disabled={isViewMode}
+                            className="w-full h-10 px-3 py-2 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent disabled:opacity-75 disabled:bg-gray-50"
                         >
                             <option value="">Sélectionner le type</option>
                             {TYPES.map(t => <option key={t} value={t}>{t}</option>)}
@@ -231,7 +235,8 @@ const IncidentModal: React.FC<IncidentModalProps> = ({ isOpen, onClose, onSave, 
                             value={formData.criticite}
                             onChange={handleChange}
                             required
-                            className="w-full h-10 px-3 py-2 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                            disabled={isViewMode}
+                            className="w-full h-10 px-3 py-2 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent disabled:opacity-75 disabled:bg-gray-50"
                         >
                             {CRITICITES.map(c => (
                                 <option key={c.value} value={c.value} className={c.color}>
@@ -250,8 +255,9 @@ const IncidentModal: React.FC<IncidentModalProps> = ({ isOpen, onClose, onSave, 
                         value={formData.description_probleme}
                         onChange={handleChange}
                         required
+                        disabled={isViewMode}
                         rows={4}
-                        className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent resize-none"
+                        className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent resize-none disabled:opacity-75 disabled:bg-gray-50"
                         placeholder="Décrivez le problème en détail..."
                     />
                 </div>
@@ -264,8 +270,9 @@ const IncidentModal: React.FC<IncidentModalProps> = ({ isOpen, onClose, onSave, 
                             name="cause_racine"
                             value={formData.cause_racine}
                             onChange={handleChange}
+                            disabled={isViewMode}
                             rows={3}
-                            className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent resize-none"
+                            className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent resize-none disabled:opacity-75 disabled:bg-gray-50"
                             placeholder="5 Pourquoi..."
                         />
                     </div>
@@ -275,8 +282,9 @@ const IncidentModal: React.FC<IncidentModalProps> = ({ isOpen, onClose, onSave, 
                             name="action_corrective"
                             value={formData.action_corrective}
                             onChange={handleChange}
+                            disabled={isViewMode}
                             rows={3}
-                            className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent resize-none"
+                            className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent resize-none disabled:opacity-75 disabled:bg-gray-50"
                             placeholder="Action immédiate..."
                         />
                     </div>
@@ -294,7 +302,8 @@ const IncidentModal: React.FC<IncidentModalProps> = ({ isOpen, onClose, onSave, 
                                 onFocus={handleSearchFocus}
                                 placeholder="Rechercher un utilisateur..."
                                 autoComplete="off"
-                                className="w-full h-10 px-3 py-2 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                                disabled={isViewMode}
+                                className="w-full h-10 px-3 py-2 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent disabled:opacity-75 disabled:bg-gray-50"
                             />
                             {isSearching && (
                                 <div className="absolute right-3 top-2.5">
@@ -348,7 +357,8 @@ const IncidentModal: React.FC<IncidentModalProps> = ({ isOpen, onClose, onSave, 
                             value={formData.deadline}
                             onChange={handleChange}
                             required
-                            className="w-full h-10 px-3 py-2 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                            disabled={isViewMode}
+                            className="w-full h-10 px-3 py-2 bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent disabled:opacity-75 disabled:bg-gray-50"
                         />
                     </div>
                 </div>
@@ -360,16 +370,18 @@ const IncidentModal: React.FC<IncidentModalProps> = ({ isOpen, onClose, onSave, 
                         onClick={onClose}
                         className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
                     >
-                        Annuler
+                        {isViewMode ? "Fermer" : "Annuler"}
                     </button>
-                    <button
-                        type="submit"
-                        disabled={isSaving}
-                        className="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-red-600 border border-transparent rounded-lg hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                        {isSaving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                        Enregistrer
-                    </button>
+                    {!isViewMode && (
+                        <button
+                            type="submit"
+                            disabled={isSaving}
+                            className="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-red-600 border border-transparent rounded-lg hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            {isSaving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                            Enregistrer
+                        </button>
+                    )}
                 </div>
             </form>
         </Modal>

@@ -27,7 +27,7 @@ class Notification(Base):
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
 
     # Related incident (FK to incidents table)
-    incident_id = Column(UUID(as_uuid=True), ForeignKey("incidents.id"), nullable=False)
+    incident_id = Column(UUID(as_uuid=True), ForeignKey("incidents.id", ondelete="CASCADE"), nullable=False)
 
     # Notification type: ASSIGNATION, DEADLINE, CRITICAL
     type = Column(String(50), nullable=False)

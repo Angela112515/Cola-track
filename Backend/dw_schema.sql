@@ -104,6 +104,34 @@ CREATE TABLE dw.fact_remplisseuse_hourly (
 CREATE INDEX idx_fact_remplisseuse_time ON dw.fact_remplisseuse_hourly(time_id);
 CREATE INDEX idx_fact_remplisseuse_tech ON dw.fact_remplisseuse_hourly(technician_id);
 
+
+-- Fact Table: Incidents (fact_incident)
+-- Granularity: One row per incident event
+CREATE TABLE dw.fact_incident (
+    fact_id BIGSERIAL PRIMARY KEY,
+    
+    -- Foreign Keys
+    time_id BIGINT NOT NULL REFERENCES dw.dim_time(time_id),
+    technician_id INTEGER NOT NULL REFERENCES dw.dim_technician(technician_id),
+    
+    -- Original ID for synchronization
+    incident_uuid UUID UNIQUE NOT NULL,
+    
+    -- Attributes
+    equipement VARCHAR(150) NOT NULL,
+    type_incident VARCHAR(50) NOT NULL,
+    criticite VARCHAR(20) NOT NULL,
+    statut VARCHAR(50) NOT NULL,
+    
+    -- Metrics
+    temps_resolution_hours DOUBLE PRECISION
+);
+
+-- Indexes for incident analysis
+CREATE INDEX idx_fact_incident_time ON dw.fact_incident(time_id);
+CREATE INDEX idx_fact_incident_tech ON dw.fact_incident(technician_id);
+CREATE INDEX idx_fact_incident_equip ON dw.fact_incident(equipement);
+
 -- ============================================================================
 -- End of Script
 -- ============================================================================

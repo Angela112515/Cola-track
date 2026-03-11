@@ -9,6 +9,7 @@ from typing import List, Dict, Any
 from app.database import SessionLocal
 from app.models.osmoseur import Osmoseur
 from app.models.remplisseuse import Remplisseuse
+from app.models.incident import Incident
 
 # Setup logging
 logging.basicConfig(level=logging.INFO)
@@ -36,6 +37,7 @@ class DataWarehouseETL:
             # 2. Load Facts
             self.load_fact_osmoseur()
             self.load_fact_remplisseuse()
+            self.load_fact_incident()
             
             self.db.commit()
             logger.info("ETL completed successfully.")
@@ -57,6 +59,8 @@ class DataWarehouseETL:
             SELECT DISTINCT technician_name FROM osmoseur_readings
             UNION
             SELECT DISTINCT technician_name FROM remplisseuse_readings
+            UNION
+            SELECT DISTINCT responsable as technician_name FROM incidents
         """)
         
         sql_insert = text("""
@@ -258,3 +262,62 @@ class DataWarehouseETL:
         
         logger.info(f"Remplisseuse ETL completed: {success_count} rows inserted, {error_count} errors")
 
+
+    def load_fact_incident(self):
+        logger.info("Loading Fact: Incidents")
+        
+        sql_extract = text("""
+            SELECT
+                to_char(i.date_declaration, 'YYYYMMDDHH')::bigint as time_id,
+                dt.technician_id,
+                i.id as incident_uuid,
+                i.equipement,
+                i.type_incident,
+                i.criticite,
+                i.statut,
+                EXTRACT(EPOCH FROM i.temps_resolution)/3600 as temps_resolution_hours
+            FROM incidents i
+            JOIN dw.dim_technician dt ON dt.original_name = i.responsable
+        """)
+        
+        sql_upsert = text("""
+            INSERT INTO dw.fact_incident (
+                time_id, technician_id, incident_uuid,
+                equipement, type_incident, criticite, statut,
+                temps_resolution_hours
+            ) VALUES (
+                :tid, :tech_id, :uuid,
+                :equip, :type_inc, :crit, :statut,
+                :resolution
+            )
+            ON CONFLICT (incident_uuid) DO UPDATE SET
+                statut = EXCLUDED.statut,
+                temps_resolution_hours = EXCLUDED.temps_resolution_hours,
+                criticite = EXCLUDED.criticite
+        """)
+        
+        rows = self.db.execute(sql_extract).fetchall()
+        logger.info(f"Found {len(rows)} incidents to process")
+        
+        success_count = 0
+        error_count = 0
+        
+        for i, row in enumerate(rows):
+            try:
+                with self.db.begin_nested():
+                    self.db.execute(sql_upsert, {
+                        "tid": row.time_id,
+                        "tech_id": row.technician_id,
+                        "uuid": row.incident_uuid,
+                        "equip": row.equipement,
+                        "type_inc": row.type_incident,
+                        "crit": row.criticite,
+                        "statut": row.statut,
+                        "resolution": row.temps_resolution_hours
+                    })
+                success_count += 1
+            except Exception as e:
+                error_count += 1
+                logger.warning(f"Failed to upsert incident {row.incident_uuid}: {str(e)[:100]}")
+        
+        logger.info(f"Incident ETL completed: {success_count} rows processed, {error_count} errors")

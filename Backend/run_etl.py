@@ -98,6 +98,18 @@ def main():
             results["facts"]["remplisseuse"] = f"ERROR: {str(e)[:100]}"
             logger.error(f"[ERROR] fact_remplisseuse_hourly failed: {e}")
         
+        # Fact: Incidents
+        try:
+            etl = DataWarehouseETL(db)
+            etl.load_fact_incident()
+            db.commit()
+            results["facts"]["incident"] = "OK"
+            logger.info("[OK] fact_incident loaded")
+        except Exception as e:
+            db.rollback()
+            results["facts"]["incident"] = f"ERROR: {str(e)[:100]}"
+            logger.error(f"[ERROR] fact_incident failed: {e}")
+        
         logger.info("")
         logger.info("=" * 70)
         logger.info("ETL EXECUTION SUMMARY")

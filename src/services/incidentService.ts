@@ -62,6 +62,14 @@ const incidentService = {
         return response.json();
     },
 
+    // Delete incident
+    delete: async (id: string): Promise<void> => {
+        const response = await fetch(`${API_URL}/incidents/${id}`, {
+            method: 'DELETE',
+        });
+        if (!response.ok) throw new Error('Failed to delete incident');
+    },
+
     // Get KPIs
     getKPIs: async (): Promise<IncidentKPI> => {
         const response = await fetch(`${API_URL}/incidents/kpis`);

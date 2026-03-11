@@ -78,7 +78,11 @@ export function NotificationBell() {
             await markAsRead(notif.id);
         }
         setIsOpen(false);
-        router.push(`/dashboard/incidents`);
+        if (notif.incident_id) {
+            router.push(`/dashboard/incidents?viewIncident=${notif.incident_id}`);
+        } else {
+            router.push(`/dashboard/incidents`);
+        }
     };
 
     // Separate pinned urgent from others
@@ -92,12 +96,38 @@ export function NotificationBell() {
                 onClick={() => setIsOpen(!isOpen)}
                 className="relative p-2 rounded-lg hover:bg-gray-100/80 transition-colors focus:outline-none"
             >
-                <Bell className="h-5 w-5 text-gray-600" />
+                <div className="relative">
+                    {/* Glowing pulse behind the bell if unread */}
+                    {unreadCount > 0 && (
+                        <motion.div
+                            animate={{ opacity: [0.3, 0.7, 0.3], scale: [1, 1.2, 1] }}
+                            transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                            className="absolute inset-0 bg-red-400 rounded-full blur-sm"
+                        />
+                    )}
+
+                    {/* Swinging ringing bell if unread */}
+                    <motion.div
+                        animate={unreadCount > 0 ? {
+                            rotate: [0, -10, 10, -10, 10, -5, 5, 0],
+                        } : { rotate: 0 }}
+                        transition={unreadCount > 0 ? {
+                            duration: 1.5,
+                            repeat: Infinity,
+                            repeatDelay: 1,
+                            ease: "easeInOut"
+                        } : {}}
+                        className="relative z-10"
+                    >
+                        <Bell className="h-5 w-5 text-gray-700" />
+                    </motion.div>
+                </div>
+
                 {unreadCount > 0 && (
                     <motion.span
                         initial={{ scale: 0 }}
                         animate={{ scale: 1 }}
-                        className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] flex items-center justify-center px-1 text-[10px] font-bold text-white bg-red-500 rounded-full border-2 border-white"
+                        className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] flex items-center justify-center px-1 text-[10px] font-bold text-white bg-red-500 rounded-full border-2 border-white z-20 shadow-sm"
                     >
                         {unreadCount > 99 ? '99+' : unreadCount}
                     </motion.span>

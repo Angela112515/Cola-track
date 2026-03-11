@@ -21,13 +21,16 @@ from contextlib import asynccontextmanager
 
 from app.config import settings
 from app.database import engine, Base
-from app.routers import osmoseur_router, remplisseuse_router
+from app.routers import osmoseur_router, remplisseuse_router, iot_osmoseur_router
 from app.routers import auth, admin, technicians
 from app.routers import incident  # Import Incident Router
 from app.routers import notification as notification_router  # Import Notification Router
+from app.routers import ml_insights  # Import ML Insights Router
+from app.routers import ml_advanced  # Import Advanced ML Router
 from analytics.router import router as analytics_router
 from app.services.ws_manager import ws_manager
 from app.services.scheduler import deadline_scheduler
+from app.jobs.inference_scheduler import inference_worker
 
 import asyncio
 from fastapi import WebSocket, WebSocketDisconnect
@@ -73,6 +76,11 @@ async def lifespan(app: FastAPI):
     # Create tables (only for development - use Alembic in production)
     if settings.DEBUG:
         print("DEBUG MODE: Creating database tables...")
+        # Ensure the 'iot' schema exists for IoT tables
+        from sqlalchemy import text
+        with engine.connect() as conn:
+            conn.execute(text("CREATE SCHEMA IF NOT EXISTS iot"))
+            conn.commit()
         Base.metadata.create_all(bind=engine)
         print("Database tables created")
 
@@ -80,10 +88,15 @@ async def lifespan(app: FastAPI):
     scheduler_task = asyncio.create_task(deadline_scheduler(interval_seconds=300))
     print("Deadline notification scheduler started")
     
+    # Start ML inference worker (runs globally every 5 minutes)
+    inference_task = asyncio.create_task(inference_worker(interval_seconds=300))
+    print("ML Inference background worker started")
+    
     yield
     
     # Shutdown: Cleanup
     scheduler_task.cancel()
+    inference_task.cancel()
     print("Shutting down CTrack API...")
 
 
@@ -231,6 +244,19 @@ app.include_router(
     prefix=settings.API_V1_PREFIX,
     tags=["Notifications"]
 )
+
+# Include IoT Osmoseur router
+app.include_router(
+    iot_osmoseur_router,
+    prefix=f"{settings.API_V1_PREFIX}/iot",
+    tags=["IoT Osmoseur"],
+)
+
+# Include Machine Learning router
+app.include_router(ml_insights.router)
+
+# Include Advanced Machine Learning router
+app.include_router(ml_advanced.router)
 
 
 # ============================================================================

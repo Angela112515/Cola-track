@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Incident } from '@/types/incident';
 import { cn } from '@/lib/utils';
-import { AlertCircle, Edit2, Trash2, CheckCircle, ClipboardList } from 'lucide-react';
+import { AlertCircle, Eye, Trash2, CheckCircle, ClipboardList } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 interface IncidentTableProps {
     incidents: Incident[];
     isLoading: boolean;
-    onEdit: (incident: Incident) => void;
+    onView: (incident: Incident) => void;
     onResolve: (id: string) => void;
     onDelete: (id: string) => void;
 }
@@ -15,7 +15,7 @@ interface IncidentTableProps {
 const IncidentTable: React.FC<IncidentTableProps> = ({
     incidents,
     isLoading,
-    onEdit,
+    onView,
     onResolve,
     onDelete
 }) => {
@@ -221,12 +221,12 @@ const IncidentTable: React.FC<IncidentTableProps> = ({
                                     <td className="px-6 py-4 align-top text-right">
                                         <div className="flex justify-end items-center space-x-2">
                                             <button
-                                                onClick={() => onEdit(incident)}
-                                                title="Modifier"
+                                                onClick={() => onView(incident)}
+                                                title="Voir"
                                                 className="p-2 text-slate-500 hover:text-slate-800 rounded-lg border border-transparent hover:border-slate-200 hover:bg-slate-100 transition-all duration-150 focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:outline-none"
-                                                aria-label="Modifier l'incident"
+                                                aria-label="Voir l'incident"
                                             >
-                                                <Edit2 className="w-4 h-4" />
+                                                <Eye className="w-4 h-4" />
                                             </button>
                                             <button
                                                 onClick={() => onDelete(incident.id)}

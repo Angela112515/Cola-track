@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { Incident, IncidentFilters, IncidentKPI } from '@/types/incident';
 import incidentService from '@/services/incidentService';
 import IncidentTable from '@/components/incidents/IncidentTable';
@@ -10,6 +11,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { toast } from 'react-hot-toast';
 
 export default function IncidentsPage() {
+    const searchParams = useSearchParams();
+    const router = useRouter();
+    
     const [incidents, setIncidents] = useState<Incident[]>([]);
     const [kpis, setKpis] = useState<IncidentKPI | null>(null);
     const [loading, setLoading] = useState(true);
@@ -19,6 +23,7 @@ export default function IncidentsPage() {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedIncident, setSelectedIncident] = useState<Incident | undefined>(undefined);
     const [isSaving, setIsSaving] = useState(false);
+    const [isViewMode, setIsViewMode] = useState(false);
 
     const fetchData = useCallback(async () => {
         try {
@@ -43,13 +48,28 @@ export default function IncidentsPage() {
 
     const handleCreate = () => {
         setSelectedIncident(undefined);
+        setIsViewMode(false);
         setIsModalOpen(true);
     };
 
-    const handleEdit = (incident: Incident) => {
+    const handleView = useCallback((incident: Incident) => {
         setSelectedIncident(incident);
+        setIsViewMode(true);
         setIsModalOpen(true);
-    };
+    }, []);
+
+    // Handle viewIncident query param when arriving from notification
+    useEffect(() => {
+        const viewId = searchParams?.get('viewIncident');
+        if (viewId && incidents.length > 0) {
+            const incidentToView = incidents.find(inc => inc.id === viewId);
+            if (incidentToView) {
+                handleView(incidentToView);
+                // Clean up the URL to prevent re-opening on refresh
+                router.replace('/dashboard/incidents', { scroll: false });
+            }
+        }
+    }, [searchParams, incidents, router, handleView]);
 
     const handleSave = async (data: any) => {
         try {
@@ -86,19 +106,12 @@ export default function IncidentsPage() {
     const handleDelete = async (id: string) => {
         if (!confirm("Êtes-vous sûr de vouloir supprimer cet incident ?")) return;
         try {
-            // Actually there is no delete in service? Wait, backend has DELETE.
-            // I need to add delete to service if not present.
-            // I checked incidentService.ts earlier, it didn't have delete?
-            // Let me double check if I added it.
-            // The instructions said "Suppression (optionnelle)".
-            // I added DELETE endpoint in backend.
-            // I need to add DELETE to frontend service.
-
-            // Assuming I'll add it:
-            // await incidentService.delete(id);
-            toast.error("Fonctionnalité de suppression à implémenter");
+            await incidentService.delete(id);
+            toast.success("Incident supprimé avec succès");
+            fetchData();
         } catch (error) {
-            // ...
+            console.error("Delete error", error);
+            toast.error("Erreur lors de la suppression de l'incident");
         }
     };
 
@@ -168,7 +181,7 @@ export default function IncidentsPage() {
                 <IncidentTable
                     incidents={incidents}
                     isLoading={loading}
-                    onEdit={handleEdit}
+                    onView={handleView}
                     onResolve={handleResolve}
                     onDelete={handleDelete}
                 />
@@ -181,6 +194,7 @@ export default function IncidentsPage() {
                 onSave={handleSave}
                 incident={selectedIncident}
                 isSaving={isSaving}
+                isViewMode={isViewMode}
             />
         </div>
     );

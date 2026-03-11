@@ -1,486 +1,304 @@
-"use client"
+"use client";
 
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/Card"
+import { useState, useEffect } from "react";
+import {
+    MLService, MLPrediction, HistoricalRUL,
+    TimelineEvent, ComparisonMetric, SensorTrend,
+    DiagnosisResponse, ForecastResponse,
+    RecommendationResponse, ExplainabilityResponse
+} from "@/services/mlService";
+import { Droplets, Thermometer, Settings2, Cpu } from "lucide-react";
+
+// Section 1 — Situation Awareness
+import { HealthCard } from "@/components/predictions/HealthCard";
+import { FailureProbabilityCard } from "@/components/predictions/FailureProbabilityCard";
+import { QualityRiskCard } from "@/components/predictions/QualityRiskCard";
+import { AlertCard } from "@/components/predictions/AlertCard";
+import DegradationVelocityBadge from "@/components/predictions/advanced/DegradationVelocityBadge";
+
+// Section 2 — Events & Anomalies
+import AnomaliesTable from "@/components/predictions/advanced/AnomaliesTable";
+import OutOfBoundsPanel from "@/components/predictions/advanced/OutOfBoundsPanel";
+import TimelinePanel from "@/components/predictions/advanced/TimelinePanel";
+
+// Section 3 — Root Cause Analysis
+import DiagnosticCards from "@/components/predictions/advanced/DiagnosticCards";
+import FeatureImportanceChart from "@/components/predictions/advanced/FeatureImportanceChart";
+import NormalComparisonTable from "@/components/predictions/advanced/NormalComparisonTable";
+
+// Section 4 — Machine Behaviour
+import SensorTrendsChart from "@/components/predictions/advanced/SensorTrendsChart";
+import { RULChart } from "@/components/predictions/RULChart";
+
+// Section 5 — Prognostics
+import RULEstimationPanel from "@/components/predictions/advanced/RULEstimationPanel";
+
+// Section 6 — Decision Support
+import RecommendationCards from "@/components/predictions/advanced/RecommendationCards";
 
 export default function PredictionsPage() {
-    return (
-        <div className="min-h-screen" style={{ backgroundColor: '#F4F6F8' }}>
-            <div className="max-w-[1400px] mx-auto p-4 sm:p-6 lg:p-8 space-y-12">
+    const [selectedMachine, setSelectedMachine] = useState<"OSM-001" | "RMP-001">("OSM-001");
+    const [prediction, setPrediction] = useState<MLPrediction | null>(null);
+    const [history, setHistory] = useState<HistoricalRUL[]>([]);
 
-                {/* HEADER */}
-                <div className="space-y-4 pb-8" style={{ borderBottom: '1px solid #D1D9E0' }}>
-                    <div className="flex items-center justify-between">
-                        <div>
-                            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight" style={{ color: '#0F2A44' }}>
-                                Prédictions & Aide à la décision
-                            </h1>
-                            <p className="text-base mt-2" style={{ color: '#5F6C7B' }}>
-                                Cette fonctionnalité est actuellement en cours de développement.
-                            </p>
-                        </div>
-                        <div className="flex items-center gap-3">
-                            <span
-                                className="px-4 py-1.5 text-sm font-medium rounded-md"
-                                style={{
-                                    backgroundColor: '#FFF4E5',
-                                    color: '#C77800'
-                                }}
+    // Advanced Data States
+    const [timelineEvents, setTimelineEvents] = useState<TimelineEvent[]>([]);
+    const [comparisonMetrics, setComparisonMetrics] = useState<ComparisonMetric[]>([]);
+    const [sensorTrends, setSensorTrends] = useState<SensorTrend[]>([]);
+    const [diagnosisData, setDiagnosisData] = useState<DiagnosisResponse | null>(null);
+    const [forecastData, setForecastData] = useState<ForecastResponse | null>(null);
+    const [recommendations, setRecommendations] = useState<RecommendationResponse | null>(null);
+    const [explainability, setExplainability] = useState<ExplainabilityResponse | null>(null);
+
+    const [isLoading, setIsLoading] = useState(true);
+
+    const fetchMachineData = async (machineId: string) => {
+        try {
+            const [
+                latest, hist,
+                timeline, comparison, trends,
+                diagnosis, forecast, recs, explain
+            ] = await Promise.all([
+                MLService.getLatestPrediction(machineId),
+                MLService.getHistoricalRUL(machineId, 24),
+                MLService.getMachineTimeline(machineId, 15),
+                MLService.getNormalComparison(machineId),
+                MLService.getSensorTrends(machineId, 36),
+                MLService.getDiagnosis(machineId),
+                MLService.getForecast(machineId),
+                MLService.getRecommendations(machineId),
+                MLService.getExplainability(machineId)
+            ]);
+
+            setPrediction(latest);
+            setHistory(hist);
+            setTimelineEvents(timeline);
+            setComparisonMetrics(comparison);
+            setSensorTrends(trends);
+            setDiagnosisData(diagnosis);
+            setForecastData(forecast);
+            setRecommendations(recs);
+            setExplainability(explain);
+        } catch (error) {
+            console.error(`Failed to load AI diagnostics for ${machineId}`, error);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        setIsLoading(true);
+        fetchMachineData(selectedMachine);
+
+        const interval = setInterval(() => {
+            fetchMachineData(selectedMachine);
+        }, 30000);
+
+        return () => clearInterval(interval);
+    }, [selectedMachine]);
+
+    // Loading state
+    if (isLoading && !prediction) {
+        return (
+            <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center gap-4">
+                <div className="relative">
+                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
+                    <Cpu className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 h-5 w-5 text-indigo-500" />
+                </div>
+                <p className="text-slate-500 font-medium">Analyse IA en cours...</p>
+                <p className="text-xs text-slate-400">Chargement des 5 couches analytiques</p>
+            </div>
+        );
+    }
+
+    // No data
+    if (!prediction) {
+        return (
+            <div className="min-h-screen bg-slate-50 p-6 flex items-center justify-center">
+                <div className="bg-white p-8 rounded-lg shadow-sm border border-slate-200 text-center">
+                    <Settings2 className="h-16 w-16 text-slate-300 mx-auto mb-4" />
+                    <h2 className="text-xl font-bold text-slate-700">Aucune donnée prédictive</h2>
+                    <p className="text-slate-500 mt-2">Le moteur IA n'a pas encore analysé cette machine.</p>
+                </div>
+            </div>
+        );
+    }
+
+    const isOsmoseur = selectedMachine === "OSM-001";
+
+    return (
+        <div className="min-h-screen bg-slate-50">
+            <div className="max-w-[1400px] mx-auto p-4 sm:p-6 lg:p-8 space-y-10">
+
+                {/* ================================================================ */}
+                {/* HEADER                                                          */}
+                {/* ================================================================ */}
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-6 border-b border-slate-200">
+                    <div>
+                        <h1 className="text-3xl font-bold text-slate-900 tracking-tight flex items-center gap-3">
+                            <Cpu className="w-8 h-8 text-indigo-600" />
+                            AI Diagnostic Center
+                        </h1>
+                        <p className="text-slate-500 mt-1">
+                            Système de Maintenance Prédictive Intelligent — Architecture Analytique en 5 Couches
+                        </p>
+                    </div>
+
+                    <div className="mt-4 sm:mt-0 flex flex-col items-end gap-2">
+                        <span className="text-xs font-semibold text-slate-400 uppercase tracking-widest">SÉLECTION ÉQUIPEMENT</span>
+                        <div className="w-64 relative">
+                            <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
+                                {isOsmoseur ? <Droplets className="h-4 w-4 text-blue-500" /> : <Thermometer className="h-4 w-4 text-orange-500" />}
+                            </div>
+                            <select
+                                value={selectedMachine}
+                                onChange={(e) => setSelectedMachine(e.target.value as any)}
+                                className="w-full bg-white border border-slate-300 rounded-md py-2 pl-10 pr-4 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 appearance-none font-medium text-slate-700"
                             >
-                                En développement
-                            </span>
-                            <span
-                                className="px-4 py-1.5 text-sm font-medium rounded-md"
-                                style={{
-                                    backgroundColor: '#0F2A44',
-                                    color: '#FFFFFF'
-                                }}
-                            >
-                                Version cible : V2
-                            </span>
+                                <option value="OSM-001">Osmoseur (Ligne A)</option>
+                                <option value="RMP-001">Remplisseuse (Ligne A)</option>
+                            </select>
                         </div>
                     </div>
                 </div>
 
-                {/* FUTURE CAPABILITIES */}
-                <section className="space-y-6">
-                    <div className="space-y-2">
-                        <h2 className="text-2xl font-bold" style={{ color: '#0F2A44' }}>
-                            Fonctionnalités à venir
-                        </h2>
-                        <p style={{ color: '#5F6C7B' }}>
-                            Capacités d'analyse prédictive qui seront intégrées dans la prochaine version
-                        </p>
+                {/* ================================================================ */}
+                {/* SECTION 1 — SITUATION AWARENESS                                 */}
+                {/* ================================================================ */}
+                <section>
+                    <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">
+                        1️⃣ Situation Awareness — État Global de la Machine
+                    </h2>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-4">
+                        <HealthCard healthIndex={prediction.health_index} />
+                        <FailureProbabilityCard probability={prediction.failure_probability_24h} />
+                        <QualityRiskCard risk={prediction.quality_risk} />
+                        <AlertCard level={prediction.alert_level} />
                     </div>
+                    <DegradationVelocityBadge situation={recommendations?.situation || null} />
+                </section>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        {/* Prévision des pannes */}
-                        <Card
-                            className="shadow-sm hover:shadow-md transition-shadow"
-                            style={{
-                                backgroundColor: '#FFFFFF',
-                                borderColor: '#3A5F7D',
-                                borderWidth: '1px'
-                            }}
-                        >
-                            <CardHeader className="pb-4" style={{ borderBottom: '1px solid #D1D9E0' }}>
-                                <CardTitle className="text-lg font-semibold" style={{ color: '#0F2A44' }}>
-                                    Prévision des pannes
-                                </CardTitle>
-                            </CardHeader>
-                            <CardContent className="pt-4">
-                                <p className="text-sm leading-relaxed mb-4" style={{ color: '#1E2933' }}>
-                                    Anticipation des équipements à risque sur la base de l'historique des interventions,
-                                    des types d'équipements et des conditions d'utilisation.
-                                </p>
-                                <div className="pt-3" style={{ borderTop: '1px solid #D1D9E0' }}>
-                                    <p className="text-xs" style={{ color: '#9AA5B1' }}>
-                                        Modèle : Apprentissage automatique basé sur l'historique
-                                    </p>
-                                </div>
-                            </CardContent>
-                        </Card>
-
-                        {/* Charge future des techniciens */}
-                        <Card
-                            className="shadow-sm hover:shadow-md transition-shadow"
-                            style={{
-                                backgroundColor: '#FFFFFF',
-                                borderColor: '#3A5F7D',
-                                borderWidth: '1px'
-                            }}
-                        >
-                            <CardHeader className="pb-4" style={{ borderBottom: '1px solid #D1D9E0' }}>
-                                <CardTitle className="text-lg font-semibold" style={{ color: '#0F2A44' }}>
-                                    Charge future des techniciens
-                                </CardTitle>
-                            </CardHeader>
-                            <CardContent className="pt-4">
-                                <p className="text-sm leading-relaxed mb-4" style={{ color: '#1E2933' }}>
-                                    Estimation de la charge de travail par technicien et par période afin
-                                    d'optimiser la planification et équilibrer les ressources.
-                                </p>
-                                <div className="pt-3" style={{ borderTop: '1px solid #D1D9E0' }}>
-                                    <p className="text-xs" style={{ color: '#9AA5B1' }}>
-                                        Analyse : Capacité opérationnelle et disponibilité
-                                    </p>
-                                </div>
-                            </CardContent>
-                        </Card>
-
-                        {/* Tendances de maintenance */}
-                        <Card
-                            className="shadow-sm hover:shadow-md transition-shadow"
-                            style={{
-                                backgroundColor: '#FFFFFF',
-                                borderColor: '#3A5F7D',
-                                borderWidth: '1px'
-                            }}
-                        >
-                            <CardHeader className="pb-4" style={{ borderBottom: '1px solid #D1D9E0' }}>
-                                <CardTitle className="text-lg font-semibold" style={{ color: '#0F2A44' }}>
-                                    Tendances de maintenance
-                                </CardTitle>
-                            </CardHeader>
-                            <CardContent className="pt-4">
-                                <p className="text-sm leading-relaxed mb-4" style={{ color: '#1E2933' }}>
-                                    Identification des équipements ou sites générant une augmentation anormale
-                                    d'interventions pour une action préventive ciblée.
-                                </p>
-                                <div className="pt-3" style={{ borderTop: '1px solid #D1D9E0' }}>
-                                    <p className="text-xs" style={{ color: '#9AA5B1' }}>
-                                        Méthode : Détection d'anomalies et patterns récurrents
-                                    </p>
-                                </div>
-                            </CardContent>
-                        </Card>
-
-                        {/* Aide à la priorisation */}
-                        <Card
-                            className="shadow-sm hover:shadow-md transition-shadow"
-                            style={{
-                                backgroundColor: '#FFFFFF',
-                                borderColor: '#3A5F7D',
-                                borderWidth: '1px'
-                            }}
-                        >
-                            <CardHeader className="pb-4" style={{ borderBottom: '1px solid #D1D9E0' }}>
-                                <CardTitle className="text-lg font-semibold" style={{ color: '#0F2A44' }}>
-                                    Aide à la priorisation
-                                </CardTitle>
-                            </CardHeader>
-                            <CardContent className="pt-4">
-                                <p className="text-sm leading-relaxed mb-4" style={{ color: '#1E2933' }}>
-                                    Classement intelligent des interventions futures selon leur criticité
-                                    et leur impact opérationnel pour maximiser l'efficacité.
-                                </p>
-                                <div className="pt-3" style={{ borderTop: '1px solid #D1D9E0' }}>
-                                    <p className="text-xs" style={{ color: '#9AA5B1' }}>
-                                        Algorithme : Scoring multicritères pondéré
-                                    </p>
-                                </div>
-                            </CardContent>
-                        </Card>
+                {/* ================================================================ */}
+                {/* SECTION 2 — ANOMALIES & EVENTS                                 */}
+                {/* ================================================================ */}
+                <section>
+                    <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">
+                        2️⃣ Anomaly Detection — Événements & Paramètres Anormaux
+                    </h2>
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+                        <div className="lg:col-span-2 space-y-5">
+                            <OutOfBoundsPanel metrics={comparisonMetrics} isLoading={isLoading} />
+                            <AnomaliesTable history={history} isLoading={isLoading} />
+                        </div>
+                        <div className="lg:col-span-1">
+                            <TimelinePanel events={timelineEvents} isLoading={isLoading} />
+                        </div>
                     </div>
                 </section>
 
-                {/* PREVIEW MOCKUPS */}
-                <section className="space-y-6">
-                    <div className="space-y-2">
-                        <h2 className="text-2xl font-bold" style={{ color: '#0F2A44' }}>
-                            Aperçu des visualisations
-                        </h2>
-                        <p style={{ color: '#5F6C7B' }}>
-                            Interface de décision basée sur les données prédictives
-                        </p>
-                    </div>
-
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                        {/* Graphique 1: Courbe de prévision */}
-                        <Card
-                            className="shadow-sm overflow-hidden relative"
-                            style={{
-                                backgroundColor: '#FFFFFF',
-                                borderColor: '#3A5F7D',
-                                borderWidth: '1px'
-                            }}
-                        >
-                            <div className="absolute inset-0 bg-white/70 backdrop-blur-[2px] z-10 flex items-center justify-center">
-                                <div className="text-center px-6">
-                                    <p className="text-sm font-semibold mb-1" style={{ color: '#2E8B57' }}>
-                                        Données prédictives en cours de calcul
-                                    </p>
-                                    <p className="text-xs" style={{ color: '#9AA5B1' }}>
-                                        Modèle d'apprentissage en phase d'entraînement
-                                    </p>
-                                </div>
-                            </div>
-                            <CardHeader className="pb-4" style={{ borderBottom: '1px solid #D1D9E0' }}>
-                                <CardTitle className="text-base font-semibold" style={{ color: '#0F2A44' }}>
-                                    Courbe de prévision des pannes
-                                </CardTitle>
-                                <CardDescription className="text-xs" style={{ color: '#5F6C7B' }}>
-                                    Probabilité de défaillance sur 30 jours
-                                </CardDescription>
-                            </CardHeader>
-                            <CardContent className="pt-4">
-                                <div
-                                    className="h-64 rounded flex items-center justify-center"
-                                    style={{
-                                        backgroundColor: '#F4F6F8',
-                                        border: '1px solid #E3E9EF'
-                                    }}
-                                >
-                                    <div className="w-full h-full p-6 opacity-30">
-                                        <svg className="w-full h-full" viewBox="0 0 400 200">
-                                            <defs>
-                                                <linearGradient id="grad1" x1="0%" y1="0%" x2="0%" y2="100%">
-                                                    <stop offset="0%" stopColor="#2E8B57" stopOpacity="0.2" />
-                                                    <stop offset="100%" stopColor="#2E8B57" stopOpacity="0" />
-                                                </linearGradient>
-                                            </defs>
-                                            <path d="M 0,180 Q 50,170 100,150 T 200,100 T 300,60 T 400,20 L 400,200 L 0,200 Z"
-                                                fill="url(#grad1)" />
-                                            <path d="M 0,180 Q 50,170 100,150 T 200,100 T 300,60 T 400,20"
-                                                stroke="#2E8B57"
-                                                strokeWidth="2"
-                                                fill="none" />
-                                            <line x1="0" y1="180" x2="400" y2="180" stroke="#E3E9EF" strokeWidth="1" />
-                                            <line x1="0" y1="0" x2="0" y2="200" stroke="#E3E9EF" strokeWidth="1" />
-                                        </svg>
-                                    </div>
-                                </div>
-                            </CardContent>
-                        </Card>
-
-                        {/* Graphique 2: Histogramme */}
-                        <Card
-                            className="shadow-sm overflow-hidden relative"
-                            style={{
-                                backgroundColor: '#FFFFFF',
-                                borderColor: '#3A5F7D',
-                                borderWidth: '1px'
-                            }}
-                        >
-                            <div className="absolute inset-0 bg-white/70 backdrop-blur-[2px] z-10 flex items-center justify-center">
-                                <div className="text-center px-6">
-                                    <p className="text-sm font-semibold mb-1" style={{ color: '#2E8B57' }}>
-                                        Données prédictives en cours de calcul
-                                    </p>
-                                    <p className="text-xs" style={{ color: '#9AA5B1' }}>
-                                        Analyse des historiques en cours
-                                    </p>
-                                </div>
-                            </div>
-                            <CardHeader className="pb-4" style={{ borderBottom: '1px solid #D1D9E0' }}>
-                                <CardTitle className="text-base font-semibold" style={{ color: '#0F2A44' }}>
-                                    Charge prévisionnelle par technicien
-                                </CardTitle>
-                                <CardDescription className="text-xs" style={{ color: '#5F6C7B' }}>
-                                    Répartition optimale des interventions futures
-                                </CardDescription>
-                            </CardHeader>
-                            <CardContent className="pt-4">
-                                <div
-                                    className="h-64 rounded flex items-center justify-center"
-                                    style={{
-                                        backgroundColor: '#F4F6F8',
-                                        border: '1px solid #E3E9EF'
-                                    }}
-                                >
-                                    <div className="w-full h-full p-6 opacity-25 flex items-end justify-around gap-3">
-                                        <div className="flex-1 rounded-t" style={{ height: '55%', backgroundColor: '#A0B4C8' }}></div>
-                                        <div className="flex-1 rounded-t" style={{ height: '75%', backgroundColor: '#A0B4C8' }}></div>
-                                        <div className="flex-1 rounded-t" style={{ height: '40%', backgroundColor: '#A0B4C8' }}></div>
-                                        <div className="flex-1 rounded-t" style={{ height: '85%', backgroundColor: '#A0B4C8' }}></div>
-                                        <div className="flex-1 rounded-t" style={{ height: '50%', backgroundColor: '#A0B4C8' }}></div>
-                                        <div className="flex-1 rounded-t" style={{ height: '65%', backgroundColor: '#A0B4C8' }}></div>
-                                    </div>
-                                </div>
-                            </CardContent>
-                        </Card>
-
-                        {/* Graphique 3: Heatmap */}
-                        <Card
-                            className="shadow-sm overflow-hidden relative lg:col-span-2"
-                            style={{
-                                backgroundColor: '#FFFFFF',
-                                borderColor: '#3A5F7D',
-                                borderWidth: '1px'
-                            }}
-                        >
-                            <div className="absolute inset-0 bg-white/70 backdrop-blur-[2px] z-10 flex items-center justify-center">
-                                <div className="text-center px-6">
-                                    <p className="text-sm font-semibold mb-1" style={{ color: '#2E8B57' }}>
-                                        Données prédictives en cours de calcul
-                                    </p>
-                                    <p className="text-xs" style={{ color: '#9AA5B1' }}>
-                                        Cartographie des risques par zone et équipement
-                                    </p>
-                                </div>
-                            </div>
-                            <CardHeader className="pb-4" style={{ borderBottom: '1px solid #D1D9E0' }}>
-                                <CardTitle className="text-base font-semibold" style={{ color: '#0F2A44' }}>
-                                    Carte thermique - Zones à risque
-                                </CardTitle>
-                                <CardDescription className="text-xs" style={{ color: '#5F6C7B' }}>
-                                    Identification géographique des équipements critiques
-                                </CardDescription>
-                            </CardHeader>
-                            <CardContent className="pt-4">
-                                <div
-                                    className="h-64 rounded flex items-center justify-center"
-                                    style={{
-                                        backgroundColor: '#F4F6F8',
-                                        border: '1px solid #E3E9EF'
-                                    }}
-                                >
-                                    <div className="w-full h-full p-6 opacity-20">
-                                        <div className="grid grid-cols-10 gap-2 h-full">
-                                            {Array.from({ length: 40 }).map((_, i) => {
-                                                const opacity = Math.random() * 0.6 + 0.2;
-                                                // Convert hex #A0B4C8 to RGB and apply opacity
-                                                return (
-                                                    <div
-                                                        key={i}
-                                                        className="rounded"
-                                                        style={{
-                                                            backgroundColor: `rgba(160, 180, 200, ${opacity})`
-                                                        }}
-                                                    ></div>
-                                                );
-                                            })}
-                                        </div>
-                                    </div>
-                                </div>
-                            </CardContent>
-                        </Card>
+                {/* ================================================================ */}
+                {/* SECTION 3 — ROOT CAUSE ANALYSIS                                 */}
+                {/* ================================================================ */}
+                <section>
+                    <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">
+                        3️⃣ Root Cause Analysis — Diagnostic Intelligent
+                    </h2>
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+                        <DiagnosticCards
+                            diagnoses={diagnosisData?.diagnoses || []}
+                            isLoading={isLoading}
+                        />
+                        <div className="space-y-6">
+                            <FeatureImportanceChart
+                                features={explainability?.feature_importance || []}
+                                explanationText={explainability?.explanation?.explanation || ''}
+                                isLoading={isLoading}
+                            />
+                            <NormalComparisonTable metrics={comparisonMetrics} isLoading={isLoading} />
+                        </div>
                     </div>
                 </section>
 
-                {/* METHODOLOGY */}
-                <section className="space-y-6">
-                    <Card
-                        className="shadow-sm"
-                        style={{
-                            backgroundColor: '#FFFFFF',
-                            borderColor: '#3A5F7D',
-                            borderWidth: '1px'
-                        }}
-                    >
-                        <CardHeader className="pb-4" style={{ borderBottom: '1px solid #D1D9E0' }}>
-                            <CardTitle className="text-xl font-bold" style={{ color: '#0F2A44' }}>
-                                Méthodologie
-                            </CardTitle>
-                            <CardDescription style={{ color: '#5F6C7B' }}>
-                                Approche scientifique et data-driven
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent className="pt-6 space-y-6">
-                            <p className="leading-relaxed" style={{ color: '#1E2933' }}>
-                                Les modèles de prédiction s'appuieront sur les données consolidées du data warehouse
-                                afin de fournir des estimations fiables et exploitables pour la prise de décision.
-                            </p>
-
-                            <div className="grid md:grid-cols-2 gap-4">
-                                <div
-                                    className="p-4 rounded"
-                                    style={{
-                                        backgroundColor: '#F4F6F8',
-                                        border: '1px solid #D1D9E0'
-                                    }}
-                                >
-                                    <h4 className="font-semibold mb-2 text-sm" style={{ color: '#0F2A44' }}>
-                                        Données historiques du data warehouse
-                                    </h4>
-                                    <p className="text-sm leading-relaxed" style={{ color: '#5F6C7B' }}>
-                                        Analyse des interventions passées et de leurs patterns temporels pour identifier les cycles de maintenance.
-                                    </p>
-                                </div>
-
-                                <div
-                                    className="p-4 rounded"
-                                    style={{
-                                        backgroundColor: '#F4F6F8',
-                                        border: '1px solid #D1D9E0'
-                                    }}
-                                >
-                                    <h4 className="font-semibold mb-2 text-sm" style={{ color: '#0F2A44' }}>
-                                        Types d'équipements
-                                    </h4>
-                                    <p className="text-sm leading-relaxed" style={{ color: '#5F6C7B' }}>
-                                        Caractéristiques techniques et profils de défaillance spécifiques à chaque catégorie d'équipement.
-                                    </p>
-                                </div>
-
-                                <div
-                                    className="p-4 rounded"
-                                    style={{
-                                        backgroundColor: '#F4F6F8',
-                                        border: '1px solid #D1D9E0'
-                                    }}
-                                >
-                                    <h4 className="font-semibold mb-2 text-sm" style={{ color: '#0F2A44' }}>
-                                        Fréquences d'interventions
-                                    </h4>
-                                    <p className="text-sm leading-relaxed" style={{ color: '#5F6C7B' }}>
-                                        Identification des cycles et saisonnalités dans les opérations de maintenance préventive et corrective.
-                                    </p>
-                                </div>
-
-                                <div
-                                    className="p-4 rounded"
-                                    style={{
-                                        backgroundColor: '#F4F6F8',
-                                        border: '1px solid #D1D9E0'
-                                    }}
-                                >
-                                    <h4 className="font-semibold mb-2 text-sm" style={{ color: '#0F2A44' }}>
-                                        Performances passées des techniciens
-                                    </h4>
-                                    <p className="text-sm leading-relaxed" style={{ color: '#5F6C7B' }}>
-                                        Historique d'efficacité et spécialisations par type d'intervention pour optimiser l'affectation.
-                                    </p>
-                                </div>
-                            </div>
-                        </CardContent>
-                    </Card>
+                {/* ================================================================ */}
+                {/* SECTION 4 — MACHINE BEHAVIOUR                                   */}
+                {/* ================================================================ */}
+                <section>
+                    <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">
+                        4️⃣ Machine Behaviour — Tendances Capteurs & Dégradation
+                    </h2>
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+                        <SensorTrendsChart data={sensorTrends} machineId={selectedMachine} isLoading={isLoading} />
+                        <RULChart history={history} />
+                    </div>
                 </section>
 
-                {/* ROADMAP */}
-                <section className="pb-8">
-                    <Card
-                        className="shadow-sm"
-                        style={{
-                            backgroundColor: '#FFFFFF',
-                            borderColor: '#3A5F7D',
-                            borderWidth: '1px'
-                        }}
-                    >
-                        <CardContent className="py-8 px-6 text-center space-y-6">
-                            <div>
-                                <h3 className="text-xl font-bold mb-2" style={{ color: '#0F2A44' }}>
-                                    État d'avancement
-                                </h3>
-                                <p className="max-w-2xl mx-auto text-sm leading-relaxed" style={{ color: '#5F6C7B' }}>
-                                    Notre équipe travaille activement sur l'intégration de l'intelligence artificielle
-                                    pour vous offrir une aide à la décision de niveau supérieur.
-                                </p>
-                            </div>
-                            <div className="flex flex-wrap justify-center gap-3 pt-2">
-                                <div
-                                    className="px-4 py-2 rounded font-medium text-sm"
-                                    style={{
-                                        backgroundColor: '#F4F6F8',
-                                        color: '#1E2933',
-                                        border: '1px solid #D1D9E0'
-                                    }}
-                                >
-                                    ✓ Spécifications validées
-                                </div>
-                                <div
-                                    className="px-4 py-2 rounded font-medium text-sm"
-                                    style={{
-                                        backgroundColor: '#F4F6F8',
-                                        color: '#2E8B57',
-                                        border: '1px solid #2E8B57'
-                                    }}
-                                >
-                                    ⚡ Développement en cours
-                                </div>
-                                <div
-                                    className="px-4 py-2 rounded font-medium text-sm"
-                                    style={{
-                                        backgroundColor: '#0F2A44',
-                                        color: '#FFFFFF'
-                                    }}
-                                >
-                                    Livraison prévue : Q2 2026
+                {/* ================================================================ */}
+                {/* SECTION 5 — PROGNOSTICS                                         */}
+                {/* ================================================================ */}
+                <section>
+                    <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">
+                        5️⃣ Prognostics — Prévisions & Remaining Useful Life
+                    </h2>
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+                        <RULEstimationPanel rul={forecastData?.rul || null} isLoading={isLoading} />
+                        {/* Parameter Forecast Summary */}
+                        {forecastData?.parameter_forecasts && forecastData.parameter_forecasts.length > 0 && (
+                            <div className="p-6 bg-white rounded-xl shadow-sm border border-gray-100">
+                                <h3 className="text-lg font-semibold text-gray-900 mb-4">Prévision des Paramètres Critiques</h3>
+                                <div className="overflow-x-auto">
+                                    <table className="min-w-full divide-y divide-gray-200">
+                                        <thead>
+                                            <tr>
+                                                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Paramètre</th>
+                                                <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase">Actuel</th>
+                                                <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase">Tendance</th>
+                                                {Object.keys(forecastData.parameter_forecasts[0]?.forecasts || {}).map(h => (
+                                                    <th key={h} className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase">{h}</th>
+                                                ))}
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-gray-100">
+                                            {forecastData.parameter_forecasts.map((pf, idx) => (
+                                                <tr key={idx} className="hover:bg-gray-50">
+                                                    <td className="px-3 py-2 text-sm font-medium text-gray-900">{pf.parameter}</td>
+                                                    <td className="px-3 py-2 text-sm text-right text-gray-700">{pf.current_value}</td>
+                                                    <td className="px-3 py-2 text-sm text-right">
+                                                        <span className={`px-2 py-0.5 rounded text-xs font-medium ${pf.trend_direction === 'rising' ? 'bg-red-100 text-red-700' :
+                                                            pf.trend_direction === 'falling' ? 'bg-blue-100 text-blue-700' :
+                                                                'bg-gray-100 text-gray-600'
+                                                            }`}>
+                                                            {pf.trend_direction === 'rising' ? '↑' : pf.trend_direction === 'falling' ? '↓' : '→'} {pf.trend_direction}
+                                                        </span>
+                                                    </td>
+                                                    {Object.values(pf.forecasts).map((val, vidx) => (
+                                                        <td key={vidx} className="px-3 py-2 text-sm text-right text-gray-600 font-mono">
+                                                            {val}
+                                                        </td>
+                                                    ))}
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
                                 </div>
                             </div>
-                        </CardContent>
-                    </Card>
+                        )}
+                    </div>
                 </section>
+
+                {/* ================================================================ */}
+                {/* SECTION 6 — DECISION SUPPORT                                    */}
+                {/* ================================================================ */}
+                <section className="pb-12">
+                    <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">
+                        6️⃣ Decision Support — Recommandations de Maintenance
+                    </h2>
+                    <RecommendationCards
+                        recommendation={recommendations?.recommendation || null}
+                        isLoading={isLoading}
+                    />
+                </section>
+
             </div>
         </div>
-    )
+    );
 }

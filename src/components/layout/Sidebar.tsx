@@ -14,7 +14,8 @@ import {
     Menu,
     ChevronRight,
     Users,
-    ClipboardList
+    ClipboardList,
+    Radio
 } from "lucide-react"
 import { Button } from "@/components/ui/Button"
 import { useState } from "react"
@@ -28,6 +29,7 @@ const navItems = [
     // { name: "Visualisation", href: "/dashboard/analytics", icon: BarChart2 },
     { name: "Prédictions", href: "/dashboard/predictions", icon: AlertTriangle },
     // { name: "Performance", href: "/dashboard/energy", icon: Zap },
+    { name: "IoT Monitoring", href: "/dashboard/iot-monitoring", icon: Radio },
 ]
 
 export function Sidebar() {

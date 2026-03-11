@@ -142,12 +142,20 @@ def delete_incident(db: Session, incident_id: UUID) -> bool:
     """
     Delete an incident.
     """
+    print(f"DEBUG: Attempting to delete incident_id={incident_id}")
     db_incident = get_incident(db, incident_id)
     if not db_incident:
+        print("DEBUG: Incident not found in db_incident")
         return False
     
     db.delete(db_incident)
-    db.commit()
+    try:
+        db.commit()
+        print("DEBUG: Commit successful")
+    except Exception as e:
+        db.rollback()
+        print(f"DEBUG: Commit failed with exception {e}")
+        return False
     return True
 
 # ============================================================================
