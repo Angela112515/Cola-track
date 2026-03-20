@@ -1,0 +1,14 @@
+{
+  "venvPath": "C:\\Users\\abdou\\Documents\\Projet IT\\Colatrack\\Backend",
+  "venv": ".venv",
+  "pythonVersion": "3.13",
+  "include": [
+    "Backend"
+  ],
+  "extraPaths": [
+    "Backend"
+  ],
+  "typeCheckingMode": "basic",
+  "reportMissingImports": "warning",
+  "reportMissingModuleSource": "none"
+}

@@ -1,0 +1,59 @@
+# Guide Utilisateur Colatrack (Knowledge Base)
+
+Ce document répertorie les chemins de navigation et les actions exactes disponibles sur l'interface de la plateforme Colatrack. Il sert de base de connaissances pour l'assistant intelligent.
+
+### Gestion des Incidents
+- **Chemin URL** : `/dashboard/incidents`
+- **Parcours de navigation** : `Menu latéral` > `Incidents` (icône presse-papiers)
+- **Actions possibles** :
+  - **Créer un incident** : Cliquer sur le bouton rouge "Nouvel incident" situé en haut à droite de l'écran. Une modale s'ouvrira pour renseigner les détails (machine, description, date).
+  - **Résoudre un incident** : Dans le tableau central, repérer la ligne de l'incident concerné et cliquer sur l'action "Résoudre" (ou l'icône de validation).
+  - **Supprimer un incident** : Dans le tableau central, cliquer sur l'icône poubelle de la ligne correspondante, puis valider la confirmation.
+  - **Filtrer les incidents** : Utiliser la barre de recherche et les filtres situés juste au-dessus du tableau.
+
+### Gestion Techniciens (Accès Manager)
+- **Chemin URL** : `/dashboard/technicians`
+- **Parcours de navigation** : `Menu latéral` > `Gestion Techniciens` (icône utilisateurs)
+- **Actions possibles** :
+  - **Ajouter un technicien** : Cliquer sur le bouton vert "Ajouter un technicien" en haut à droite. Saisir l'identifiant (username) et l'e-mail dans la fenêtre, puis valider.
+  - **Désactiver un compte** : Dans la liste des techniciens, localiser le technicien et utiliser le bouton de bascule de statut (toggle) pour le désactiver.
+  - **Voir les détails / performances** : Cliquer sur l'action de détail pour ouvrir une modale de statistiques (comptes de saisie, etc.) dédiée à ce technicien.
+  - **Supprimer un technicien** : Cliquer sur l'icône de suppression (poubelle) sur la ligne, et confirmer la demande.
+
+### Saisie de Données (Accès Technicien principal)
+- **Chemin URL** : `/dashboard/input`
+- **Parcours de navigation** : `Menu latéral` > `Saisie Données` (icône activité)
+- **Actions possibles** :
+  - **Enregistrer des métriques** : Entrer les mesures relevées sur le terrain dans le formulaire de la page, soumettre le formulaire pour historiser les données.
+
+### Prédictions et Aide à la Décision
+- **Chemin URL** : `/dashboard/predictions`
+- **Parcours de navigation** : `Menu latéral` > `Prédictions` (icône triangle alerte)
+- **Actions possibles** :
+  - **Changer de Machine étudiée** : Utiliser le menu déroulant textuel "SÉLECTION ÉQUIPEMENT" en haut à droite. Sélectionner "Osmoseur" (OSM-001) ou "Remplisseuse" (RMP-001) pour actualiser toutes les données de la page.
+  - **Consulter l'analyse root-cause** : Faire défiler vers le bas pour observer les tableaux "Événements & Paramètres Anormaux" et les graphiques d'"Analyse causes racines".
+
+### IoT Monitoring
+- **Chemin URL** : `/dashboard/iot-monitoring`
+- **Parcours de navigation** : `Menu latéral` > `IoT Monitoring` (icône puce électronique)
+- **Actions possibles** :
+  - **Suivre en temps réel** : La page s'actualise automatiquement pour le monitoring. Les graphiques temporels (Line charts) y figurent pour observer les constantes de l'Osmoseur envoyées par l'ESP32.
+
+### Dashboard Global
+- **Chemin URL** : `/dashboard`
+- **Parcours de navigation** : `Menu latéral` > `Dashboard` (icône grille)
+- **Actions possibles** : 
+  - **Vue d'ensemble** : Consulter les KPIs généraux de production.
+  - **Déconnexion** : En bas du menu latéral, cliquer sur le bouton rouge "Déconnexion" (icône porte de sortie).
+
+### Fonctionnement Interne du Module IA (Prédictions & Analytics)
+Ce module complexe permet à la plateforme d'anticiper les pannes et d'aider à la décision.
+- **Architecture** : Le système s'articule en 5 couches analytiques (Situation Awareness, Anomaly Detection, Root Cause Analysis, Prognostics, Decision Support).
+- **Modèles ML embarqués** :
+  - **Détection d'anomalies** (Z-Score & Clustering) : `Isolation Forest`.
+  - **Probabilité de panne à 24 h** : `XGBoost`.
+  - **Indice de santé (Health Index)** : `Gradient Boosting Regressor (GBR)`.
+  - **Risque Qualité (Remplisseuse)** : `Random Forest (RF)`.
+- **Calcul du RUL (Remaining Useful Life)** : Réalisé par une régression linéaire pondérée mesurant la vitesse de dégradation. Le RUL correspond au temps estimé avant que la santé de la machine n'atteigne le seuil d'avertissement (70) ou critique (50).
+- **Priorisation des Recommandations** : Basée sur une matrice de décision croisant l'indice de santé et la probabilité de risque. **Règle d'or (Override)** : Si le niveau d'alerte direct (des capteurs) atteint ou dépasse 3, l'action bascule systématiquement en priorité **CRITICAL** (Arrêt machine immédiat).
+- **Explicabilité du diagnostic** : Le système justifie ses diagnostics en extrayant l'importance relative des variables (`feature_importances_`) issues du modèle XGBoost, couplée à la chronologie des dérives (drifts).

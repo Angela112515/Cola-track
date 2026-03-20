@@ -25,7 +25,7 @@ export default function Layout({
             // Route Protection Rules
             if (user.role === 'technician') {
                 // Technician can access Input and Incidents
-                const allowedPaths = ['/dashboard/input', '/dashboard/incidents', '/dashboard/profile']
+                const allowedPaths = ['/dashboard/input', '/dashboard/incidents', '/dashboard/profile', '/dashboard/iot-monitoring']
                 // Allow exact dashboard root to redirect
                 if (pathname === '/dashboard') {
                     router.push('/dashboard/input')

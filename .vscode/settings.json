@@ -1,0 +1,15 @@
+{
+  "python.defaultInterpreterPath": "c:\\Users\\abdou\\Documents\\Projet IT\\Colatrack\\Backend\\.venv\\Scripts\\python.exe",
+  "python.analysis.pythonPath": "c:\\Users\\abdou\\Documents\\Projet IT\\Colatrack\\Backend\\.venv\\Scripts\\python.exe",
+  "python.analysis.extraPaths": [
+    "c:\\Users\\abdou\\Documents\\Projet IT\\Colatrack\\Backend"
+  ],
+  "python.analysis.venvPath": "c:\\Users\\abdou\\Documents\\Projet IT\\Colatrack\\Backend",
+  "python.analysis.venv": ".venv",
+
+  "pyre.searchRoots": [
+    "c:\\Users\\abdou\\Documents\\Projet IT\\Colatrack\\Backend"
+  ],
+  "pyre.sitePackagePath": "c:\\Users\\abdou\\Documents\\Projet IT\\Colatrack\\Backend\\.venv\\Lib\\site-packages",
+  "pyre.pythonPath": "c:\\Users\\abdou\\Documents\\Projet IT\\Colatrack\\Backend\\.venv\\Scripts\\python.exe"
+}

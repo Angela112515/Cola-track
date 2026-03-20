@@ -40,8 +40,8 @@ export default function TechniciansPage() {
     const [actionLoading, setActionLoading] = useState(false)
 
     // Handlers
-    const handleAddTechnician = async (username: string, password: string) => {
-        await createTechnician({ username, password })
+    const handleAddTechnician = async (username: string, email: string) => {
+        await createTechnician({ username, email })
     }
 
     const handleViewDetail = (id: number) => {

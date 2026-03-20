@@ -1,5 +1,7 @@
 import { Sidebar } from "./Sidebar"
 import { Header } from "./Header"
+import ColaAssist from "@/components/colaassist/ColaAssist"
+import "@/components/colaassist/colaassist.css"
 
 export default function DashboardLayout({
     children,
@@ -15,6 +17,7 @@ export default function DashboardLayout({
                     {children}
                 </main>
             </div>
+            <ColaAssist />
         </div>
     )
 }

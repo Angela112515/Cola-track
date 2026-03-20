@@ -1,0 +1,150 @@
+c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\analytics\router.py
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\analytics\router.py:397:18 - error: "date_build" is possibly unbound (reportPossiblyUnboundVariable)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\analytics\router.py:402:23 - error: "group_by" is possibly unbound (reportPossiblyUnboundVariable)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\analytics\router.py:403:23 - error: "order_by" is possibly unbound (reportPossiblyUnboundVariable)
+c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\routers\auth.py
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\routers\auth.py:49:25 - error: Type "Any | None" is not assignable to declared type "str"
+    Type "Any | None" is not assignable to type "str"
+      "None" is not assignable to "str" (reportAssignmentType)
+c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\routers\iot_osmoseur.py
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\routers\iot_osmoseur.py:105:12 - error: Type "List[IoTOsmoseurReading]" is not assignable to return type "List[IoTOsmoseurResponse]"
+    "List[IoTOsmoseurReading]" is not assignable to "List[IoTOsmoseurResponse]"
+      Type parameter "_T@list" is invariant, but "IoTOsmoseurReading" is not the same as "IoTOsmoseurResponse"
+      Consider switching from "list" to "Sequence" which is covariant (reportReturnType)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\routers\iot_osmoseur.py:124:12 - error: Type "dict[Unknown, Unknown]" is not assignable to return type "IoTOsmoseurStatusResponse"
+    "dict[Unknown, Unknown]" is not assignable to "IoTOsmoseurStatusResponse" (reportReturnType)
+c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\routers\ml_advanced.py
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\routers\ml_advanced.py:117:39 - error: Invalid conditional operand of type "ColumnElement[bool]"
+    Method __bool__ for type "ColumnElement[bool]" returns type "NoReturn" rather than "bool" (reportGeneralTypeIssues)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\routers\ml_advanced.py:117:79 - error: Invalid conditional operand of type "ColumnElement[bool]"
+    Method __bool__ for type "ColumnElement[bool]" returns type "NoReturn" rather than "bool" (reportGeneralTypeIssues)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\routers\ml_advanced.py:226:42 - error: Argument of type "Column[Unknown] | float" cannot be assigned to parameter "current_health" of type "float" in function "estimate_rul"
+    Type "Column[Unknown] | float" is not assignable to type "float"
+      "Column[Unknown]" is not assignable to "float" (reportArgumentType)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\routers\ml_advanced.py:226:58 - error: Argument of type "list[Column[Unknown]]" cannot be assigned to parameter "health_history" of type "List[float]" in function "estimate_rul"
+    "list[Column[Unknown]]" is not assignable to "List[float]"
+      Type parameter "_T@list" is invariant, but "Column[Unknown]" is not the same as "float"
+      Consider switching from "list" to "Sequence" which is covariant (reportArgumentType)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\routers\ml_advanced.py:307:42 - error: Argument of type "Column[Unknown]" cannot be assigned to parameter "current_health" of type "float" in function "estimate_rul"
+    "Column[Unknown]" is not assignable to "float" (reportArgumentType)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\routers\ml_advanced.py:307:67 - error: Argument of type "list[Column[Unknown]]" cannot be assigned to parameter "health_history" of type "List[float]" in function "estimate_rul"
+    "list[Column[Unknown]]" is not assignable to "List[float]"
+      Type parameter "_T@list" is invariant, but "Column[Unknown]" is not the same as "float"
+      Consider switching from "list" to "Sequence" which is covariant (reportArgumentType)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\routers\ml_advanced.py:311:22 - error: Argument of type "Column[Unknown]" cannot be assigned to parameter "health_index" of type "float" in function "evaluate"
+    "Column[Unknown]" is not assignable to "float" (reportArgumentType)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\routers\ml_advanced.py:312:26 - error: Argument of type "Column[Unknown]" cannot be assigned to parameter "failure_prob_24h" of type "float" in function "evaluate"
+    "Column[Unknown]" is not assignable to "float" (reportArgumentType)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\routers\ml_advanced.py:313:20 - error: Argument of type "Column[bool]" cannot be assigned to parameter "is_anomaly" of type "bool" in function "evaluate"
+    "Column[bool]" is not assignable to "bool" (reportArgumentType)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\routers\ml_advanced.py:314:22 - error: Argument of type "Column[Unknown]" cannot be assigned to parameter "quality_risk" of type "float | None" in function "evaluate"
+    Type "Column[Unknown]" is not assignable to type "float | None"
+      "Column[Unknown]" is not assignable to "float"
+      "Column[Unknown]" is not assignable to "None" (reportArgumentType)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\routers\ml_advanced.py:315:21 - error: Argument of type "Column[int]" cannot be assigned to parameter "alert_level" of type "int" in function "evaluate"
+    "Column[int]" is not assignable to "int" (reportArgumentType)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\routers\ml_advanced.py:316:16 - error: Argument of type "Column[str] | Literal['']" cannot be assigned to parameter "reason" of type "str" in function "evaluate"
+    Type "Column[str] | Literal['']" is not assignable to type "str"
+      "Column[str]" is not assignable to "str" (reportArgumentType)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\routers\ml_advanced.py:317:24 - error: Argument of type "list[Column[Unknown]]" cannot be assigned to parameter "health_history" of type "List[float]" in function "evaluate"
+    "list[Column[Unknown]]" is not assignable to "List[float]"
+      Type parameter "_T@list" is invariant, but "Column[Unknown]" is not the same as "float"
+      Consider switching from "list" to "Sequence" which is covariant (reportArgumentType)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\routers\ml_advanced.py:322:22 - error: Argument of type "Column[Unknown]" cannot be assigned to parameter "health_index" of type "float" in function "evaluate"
+    "Column[Unknown]" is not assignable to "float" (reportArgumentType)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\routers\ml_advanced.py:323:22 - error: Argument of type "Column[Unknown]" cannot be assigned to parameter "failure_prob" of type "float" in function "evaluate"
+    "Column[Unknown]" is not assignable to "float" (reportArgumentType)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\routers\ml_advanced.py:324:21 - error: Argument of type "Column[int]" cannot be assigned to parameter "alert_level" of type "int" in function "evaluate"
+    "Column[int]" is not assignable to "int" (reportArgumentType)
+c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\routers\osmoseur.py
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\routers\osmoseur.py:140:14 - error: Argument of type "List[Osmoseur]" cannot be assigned to parameter "data" of type "list[OsmoseurResponse]" in function "__init__"
+    "List[Osmoseur]" is not assignable to "list[OsmoseurResponse]"
+      Type parameter "_T@list" is invariant, but "Osmoseur" is not the same as "OsmoseurResponse"
+      Consider switching from "list" to "Sequence" which is covariant (reportArgumentType)
+c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\routers\remplisseuse.py
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\routers\remplisseuse.py:137:14 - error: Argument of type "List[Remplisseuse]" cannot be assigned to parameter "data" of type "list[RemplisseuseResponse]" in function "__init__"
+    "List[Remplisseuse]" is not assignable to "list[RemplisseuseResponse]"
+      Type parameter "_T@list" is invariant, but "Remplisseuse" is not the same as "RemplisseuseResponse"
+      Consider switching from "list" to "Sequence" which is covariant (reportArgumentType)
+c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\ai\prognostic_engine.py
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\ai\prognostic_engine.py:53:62 - error: Argument of type "list[float | None]" cannot be assigned to parameter "values" of type "List[float]" in function "_weighted_linear_forecast"
+    "list[float | None]" is not assignable to "List[float]"
+      Type parameter "_T@list" is invariant, but "float | None" is not the same as "float"
+      Consider switching from "list" to "Sequence" which is covariant (reportArgumentType)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\ai\prognostic_engine.py:57:34 - error: No overloads for "round" match the provided arguments (reportCallIssue)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\ai\prognostic_engine.py:57:40 - error: Argument of type "float | None" cannot be assigned to parameter "number" of type "_SupportsRound2[_T@round]" in function "round"
+    Type "float | None" is not assignable to type "_SupportsRound2[float]"
+      "None" is incompatible with protocol "_SupportsRound2[float]"
+        "__round__" is not present (reportArgumentType)
+c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\incident_service.py
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\incident_service.py:125:48 - error: Operator "-" not supported for "None" (reportOptionalOperand)
+c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\osmoseur_service.py
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\osmoseur_service.py:210:79 - error: Invalid conditional operand of type "ColumnElement[bool]"
+    Method __bool__ for type "ColumnElement[bool]" returns type "NoReturn" rather than "bool" (reportGeneralTypeIssues)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\osmoseur_service.py:211:41 - error: No overloads for "round" match the provided arguments (reportCallIssue)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\osmoseur_service.py:211:47 - error: Argument of type "ColumnElement[_NUMERIC] | Literal[0]" cannot be assigned to parameter "number" of type "_SupportsRound2[_T@round]" in function "round"
+    Type "ColumnElement[_NUMERIC] | Literal[0]" is not assignable to type "_SupportsRound2[int]"
+      "ColumnElement[_NUMERIC]" is incompatible with protocol "_SupportsRound2[int]"
+        "__round__" is not present (reportArgumentType)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\osmoseur_service.py:214:17 - error: Cannot assign to attribute "updated_at" for class "Osmoseur"
+    Expression of type "datetime" cannot be assigned to attribute "updated_at" of class "Osmoseur"
+      "datetime" is not assignable to "Column[datetime]" (reportAttributeAccessIssue)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\osmoseur_service.py:295:43 - error: "avg_debit_permeat" is not a known attribute of "None" (reportOptionalMemberAccess)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\osmoseur_service.py:295:75 - error: "avg_debit_permeat" is not a known attribute of "None" (reportOptionalMemberAccess)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\osmoseur_service.py:296:46 - error: "avg_debit_concentrat" is not a known attribute of "None" (reportOptionalMemberAccess)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\osmoseur_service.py:296:81 - error: "avg_debit_concentrat" is not a known attribute of "None" (reportOptionalMemberAccess)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\osmoseur_service.py:297:47 - error: "avg_taux_recuperation" is not a known attribute of "None" (reportOptionalMemberAccess)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\osmoseur_service.py:297:83 - error: "avg_taux_recuperation" is not a known attribute of "None" (reportOptionalMemberAccess)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\osmoseur_service.py:298:50 - error: "avg_conductivite_permeat" is not a known attribute of "None" (reportOptionalMemberAccess)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\osmoseur_service.py:298:89 - error: "avg_conductivite_permeat" is not a known attribute of "None" (reportOptionalMemberAccess)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\osmoseur_service.py:299:39 - error: "avg_ph_entree" is not a known attribute of "None" (reportOptionalMemberAccess)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\osmoseur_service.py:299:67 - error: "avg_ph_entree" is not a known attribute of "None" (reportOptionalMemberAccess)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\osmoseur_service.py:300:39 - error: "avg_ph_sortie" is not a known attribute of "None" (reportOptionalMemberAccess)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\osmoseur_service.py:300:67 - error: "avg_ph_sortie" is not a known attribute of "None" (reportOptionalMemberAccess)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\osmoseur_service.py:301:39 - error: "avg_turbidite" is not a known attribute of "None" (reportOptionalMemberAccess)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\osmoseur_service.py:301:67 - error: "avg_turbidite" is not a known attribute of "None" (reportOptionalMemberAccess)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\osmoseur_service.py:302:42 - error: "avg_chlore_libre" is not a known attribute of "None" (reportOptionalMemberAccess)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\osmoseur_service.py:302:73 - error: "avg_chlore_libre" is not a known attribute of "None" (reportOptionalMemberAccess)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\osmoseur_service.py:303:43 - error: "avg_durete_totale" is not a known attribute of "None" (reportOptionalMemberAccess)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\osmoseur_service.py:303:75 - error: "avg_durete_totale" is not a known attribute of "None" (reportOptionalMemberAccess)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\osmoseur_service.py:304:33 - error: "avg_tds" is not a known attribute of "None" (reportOptionalMemberAccess)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\osmoseur_service.py:304:55 - error: "avg_tds" is not a known attribute of "None" (reportOptionalMemberAccess)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\osmoseur_service.py:305:33 - error: "total_records" is not a known attribute of "None" (reportOptionalMemberAccess)
+c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\remplisseuse_service.py
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\remplisseuse_service.py:217:99 - error: Invalid conditional operand of type "ColumnElement[bool]"
+    Method __bool__ for type "ColumnElement[bool]" returns type "NoReturn" rather than "bool" (reportGeneralTypeIssues)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\remplisseuse_service.py:218:37 - error: No overloads for "round" match the provided arguments (reportCallIssue)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\remplisseuse_service.py:218:43 - error: Argument of type "ColumnElement[_NUMERIC] | float | int" cannot be assigned to parameter "number" of type "_SupportsRound2[_T@round]" in function "round"
+    Type "ColumnElement[_NUMERIC] | float | int" is not assignable to type "_SupportsRound2[float]"
+      "ColumnElement[_NUMERIC]" is incompatible with protocol "_SupportsRound2[float]"
+        "__round__" is not present (reportArgumentType)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\remplisseuse_service.py:221:21 - error: Cannot assign to attribute "updated_at" for class "Remplisseuse"
+    Expression of type "datetime" cannot be assigned to attribute "updated_at" of class "Remplisseuse"
+      "datetime" is not assignable to "Column[datetime]" (reportAttributeAccessIssue)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\remplisseuse_service.py:299:53 - error: "avg_temperature_remplissage" is not a known attribute of "None" (reportOptionalMemberAccess)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\remplisseuse_service.py:299:95 - error: "avg_temperature_remplissage" is not a known attribute of "None" (reportOptionalMemberAccess)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\remplisseuse_service.py:300:48 - error: "avg_volume_remplissage" is not a known attribute of "None" (reportOptionalMemberAccess)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\remplisseuse_service.py:300:85 - error: "avg_volume_remplissage" is not a known attribute of "None" (reportOptionalMemberAccess)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\remplisseuse_service.py:301:41 - error: "avg_carbonation" is not a known attribute of "None" (reportOptionalMemberAccess)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\remplisseuse_service.py:301:71 - error: "avg_carbonation" is not a known attribute of "None" (reportOptionalMemberAccess)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\remplisseuse_service.py:302:34 - error: "avg_mtbf" is not a known attribute of "None" (reportOptionalMemberAccess)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\remplisseuse_service.py:302:57 - error: "avg_mtbf" is not a known attribute of "None" (reportOptionalMemberAccess)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\remplisseuse_service.py:303:39 - error: "avg_rendement" is not a known attribute of "None" (reportOptionalMemberAccess)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\remplisseuse_service.py:303:67 - error: "avg_rendement" is not a known attribute of "None" (reportOptionalMemberAccess)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\remplisseuse_service.py:304:43 - error: "avg_conso_air_co2" is not a known attribute of "None" (reportOptionalMemberAccess)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\remplisseuse_service.py:304:75 - error: "avg_conso_air_co2" is not a known attribute of "None" (reportOptionalMemberAccess)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\remplisseuse_service.py:305:40 - error: "avg_vibrations" is not a known attribute of "None" (reportOptionalMemberAccess)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\remplisseuse_service.py:305:69 - error: "avg_vibrations" is not a known attribute of "None" (reportOptionalMemberAccess)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\app\services\remplisseuse_service.py:306:33 - error: "total_records" is not a known attribute of "None" (reportOptionalMemberAccess)
+c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\debug_db.py
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\debug_db.py:6:12 - error: Cannot access attribute "reconfigure" for class "TextIO"
+    Attribute "reconfigure" is unknown (reportAttributeAccessIssue)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\debug_db.py:7:12 - error: Cannot access attribute "reconfigure" for class "TextIO"
+    Attribute "reconfigure" is unknown (reportAttributeAccessIssue)
+c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\test_incident.py
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\test_incident.py:10:17 - error: Arguments missing for parameters "cause_racine", "action_corrective" (reportCallIssue)
+c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\verify_scenarios.py
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\verify_scenarios.py:44:22 - error: Operator "+" not supported for "None" (reportOptionalOperand)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\verify_scenarios.py:72:25 - error: Operator "*" not supported for "None" (reportOptionalOperand)
+  c:\Users\abdou\Documents\Projet IT\Colatrack\Backend\verify_scenarios.py:82:23 - error: Operator "*" not supported for "None" (reportOptionalOperand)
+78 errors, 0 warnings, 0 informations

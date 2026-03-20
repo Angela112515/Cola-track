@@ -50,6 +50,7 @@ def get_dashboard_overview(
         
         prev_end_dt = start_dt - timedelta(days=1)
         prev_start_dt = prev_end_dt - timedelta(days=period_days - 1)
+        period_hours = period_days * 24
         
         prev_start_id = int(prev_start_dt.strftime("%Y%m%d") + "00")
         prev_end_id = int(prev_end_dt.strftime("%Y%m%d") + "23")
@@ -126,11 +127,36 @@ def get_dashboard_overview(
                 "change": round(calculate_change_percentage(rendement_val, rendement_prev), 1),
                 "unit": "%"
             }
+            # Dynamic targets: production target is per hour, temps_arret target is per day
+            production_target = KPI_RULES["production"]["target"] * period_hours
+            production_warning = KPI_RULES["production"]["warning_threshold"] * period_hours
+            production_critical = KPI_RULES["production"]["critical_threshold"] * period_hours
+            
+            arret_target = KPI_RULES["temps_arret"]["target"] * period_days
+            arret_warning = KPI_RULES["temps_arret"]["warning_threshold"] * period_days
+            arret_critical = KPI_RULES["temps_arret"]["critical_threshold"] * period_days
+            
+            # Production status with dynamic thresholds
+            if production_val >= production_target:
+                production_status = "success"
+            elif production_val >= production_warning:
+                production_status = "warning"
+            else:
+                production_status = "danger"
+            
+            # Downtime status with dynamic thresholds (lower is better)
+            if arret_val <= arret_target:
+                arret_status = "success"
+            elif arret_val <= arret_warning:
+                arret_status = "warning"
+            else:
+                arret_status = "danger"
+            
             kpis["production_totale"] = {
                 "value": int(production_val),
                 "previous": int(production_prev),
-                "target": KPI_RULES["production"]["target"],
-                "status": calculate_status(production_val, "production"),
+                "target": int(production_target),
+                "status": production_status,
                 "trend": calculate_trend(production_val, production_prev),
                 "change": round(calculate_change_percentage(production_val, production_prev), 1),
                 "unit": "unités"
@@ -138,8 +164,8 @@ def get_dashboard_overview(
             kpis["temps_arret"] = {
                 "value": round(arret_val, 1),
                 "previous": round(arret_prev, 1),
-                "target": KPI_RULES["temps_arret"]["target"],
-                "status": calculate_status(arret_val, "temps_arret"),
+                "target": round(arret_target, 1),
+                "status": arret_status,
                 "trend": calculate_trend(arret_val, arret_prev),
                 "change": round(calculate_change_percentage(arret_val, arret_prev), 1),
                 "unit": "h"
@@ -230,9 +256,10 @@ def get_dashboard_overview(
                 CORR(temperature, rendement) as corr_temp_eff,
                 CORR(vibrations, rendement) as corr_vib_eff
             FROM dw.fact_remplisseuse_hourly
+            WHERE time_id BETWEEN :start AND :end
         """)
         
-        corr_res = db.execute(sql_corr).mappings().first()
+        corr_res = db.execute(sql_corr, {"start": start_id, "end": end_id}).mappings().first()
         
         correlations = {
             "temperature_vs_efficiency": round(corr_res.corr_temp_eff or 0, 3),

@@ -53,7 +53,7 @@ export interface TechnicianDetail {
 
 export interface TechnicianCreate {
     username: string
-    password: string
+    email: string
 }
 
 export interface TechnicianUpdate {

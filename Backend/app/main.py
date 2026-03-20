@@ -27,6 +27,7 @@ from app.routers import incident  # Import Incident Router
 from app.routers import notification as notification_router  # Import Notification Router
 from app.routers import ml_insights  # Import ML Insights Router
 from app.routers import ml_advanced  # Import Advanced ML Router
+from app.routers import ai_chat  # Import AI Chat Router
 from analytics.router import router as analytics_router
 from app.services.ws_manager import ws_manager
 from app.services.scheduler import deadline_scheduler
@@ -76,7 +77,7 @@ async def lifespan(app: FastAPI):
     # Create tables (only for development - use Alembic in production)
     if settings.DEBUG:
         print("DEBUG MODE: Creating database tables...")
-        # Ensure the 'iot' schema exists for IoT tables
+        # Ensure the 'iot' schema exists before creating tables
         from sqlalchemy import text
         with engine.connect() as conn:
             conn.execute(text("CREATE SCHEMA IF NOT EXISTS iot"))
@@ -245,18 +246,27 @@ app.include_router(
     tags=["Notifications"]
 )
 
-# Include IoT Osmoseur router
-app.include_router(
-    iot_osmoseur_router,
-    prefix=f"{settings.API_V1_PREFIX}/iot",
-    tags=["IoT Osmoseur"],
-)
+
 
 # Include Machine Learning router
 app.include_router(ml_insights.router)
 
 # Include Advanced Machine Learning router
 app.include_router(ml_advanced.router)
+
+# Include IoT Osmoseur router
+app.include_router(
+    iot_osmoseur_router,
+    prefix=settings.API_V1_PREFIX,
+    tags=["IoT Osmoseur"],
+)
+
+# Include AI Chat router
+app.include_router(
+    ai_chat.router,
+    prefix=settings.API_V1_PREFIX,
+    tags=["AI Chatbot"]
+)
 
 
 # ============================================================================
@@ -372,3 +382,5 @@ if __name__ == "__main__":
         reload=settings.DEBUG,  # Auto-reload on code changes in debug mode
         log_level="info"
     )
+
+# Force reload for AI package

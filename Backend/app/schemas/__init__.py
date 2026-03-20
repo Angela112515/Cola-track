@@ -20,6 +20,12 @@ from app.schemas.remplisseuse import (
     RemplisseuseListResponse
 )
 
+from app.schemas.iot_osmoseur import (
+    IoTOsmoseurCreate,
+    IoTOsmoseurResponse,
+    IoTOsmoseurStatusResponse,
+)
+
 __all__ = [
     # Osmoseur schemas
     "OsmoseurBase",
@@ -33,4 +39,8 @@ __all__ = [
     "RemplisseuseUpdate",
     "RemplisseuseResponse",
     "RemplisseuseListResponse",
+    # IoT Osmoseur schemas
+    "IoTOsmoseurCreate",
+    "IoTOsmoseurResponse",
+    "IoTOsmoseurStatusResponse",
 ]

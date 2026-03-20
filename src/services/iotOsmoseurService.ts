@@ -1,61 +1,51 @@
 /**
- * IoT Osmoseur data-fetching service.
+ * IoT Osmoseur API service.
  *
- * Provides typed wrappers around the /api/iot/osmoseur endpoints.
- * Uses native fetch (consistent with the rest of the codebase).
+ * Handles data fetching for the IoT monitoring dashboard.
+ * Uses native fetch (consistent with lib/api.ts pattern).
  */
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
-
-// ---------------------------------------------------------------------------
-// Types
-// ---------------------------------------------------------------------------
+const API_BASE_URL = "http://127.0.0.1:8000/api/iot/osmoseur"
 
 export interface IoTOsmoseurReading {
-    id: string;
-    device_id: string;
-    debit_in: number | null;
-    turb_in: number | null;
-    ph: number | null;
-    tds: number | null;
-    debit_out: number | null;
-    turb_out: number | null;
-    created_at: string;
+    id: string
+    device_id: string
+    debit_in: number | null
+    turb_in: number | null
+    ph: number | null
+    tds: number | null
+    debit_out: number | null
+    turb_out: number | null
+    created_at: string
 }
 
 export interface IoTOsmoseurStatus {
-    status: "CONNECTED" | "DISCONNECTED";
-    last_seen: string | null;
+    status: "CONNECTED" | "DISCONNECTED"
+    last_seen: string | null
 }
 
-// ---------------------------------------------------------------------------
-// Service
-// ---------------------------------------------------------------------------
-
-const iotOsmoseurService = {
-    /** Get the most recent sensor reading. */
-    getLatest: async (): Promise<IoTOsmoseurReading | null> => {
-        const res = await fetch(`${API_URL}/iot/osmoseur/latest`);
-        if (res.status === 404) return null;
-        if (!res.ok) throw new Error("Failed to fetch latest IoT reading");
-        return res.json();
+export const iotOsmoseurApi = {
+    async getLatest(): Promise<IoTOsmoseurReading> {
+        const response = await fetch(`${API_BASE_URL}/latest`)
+        if (!response.ok) {
+            throw new Error(`Failed to fetch latest reading: ${response.statusText}`)
+        }
+        return response.json()
     },
 
-    /** Get time-series data for the last N minutes (default 5). */
-    getTimeseries: async (minutes = 5): Promise<IoTOsmoseurReading[]> => {
-        const res = await fetch(
-            `${API_URL}/iot/osmoseur/timeseries?minutes=${minutes}`
-        );
-        if (!res.ok) throw new Error("Failed to fetch IoT time-series");
-        return res.json();
+    async getTimeseries(minutes: number = 5): Promise<IoTOsmoseurReading[]> {
+        const response = await fetch(`${API_BASE_URL}/timeseries?minutes=${minutes}`)
+        if (!response.ok) {
+            throw new Error(`Failed to fetch timeseries: ${response.statusText}`)
+        }
+        return response.json()
     },
 
-    /** Get device connectivity status. */
-    getStatus: async (): Promise<IoTOsmoseurStatus> => {
-        const res = await fetch(`${API_URL}/iot/osmoseur/status`);
-        if (!res.ok) throw new Error("Failed to fetch IoT status");
-        return res.json();
+    async getStatus(): Promise<IoTOsmoseurStatus> {
+        const response = await fetch(`${API_BASE_URL}/status`)
+        if (!response.ok) {
+            throw new Error(`Failed to fetch status: ${response.statusText}`)
+        }
+        return response.json()
     },
-};
-
-export default iotOsmoseurService;
+}

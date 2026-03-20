@@ -14,11 +14,13 @@ from typing import List, Optional, Dict
 from uuid import UUID
 from datetime import datetime, timezone
 import asyncio
+import threading
 
 from app.models.notification import Notification
 from app.models.user import User
 from app.models.incident import Incident
 from app.services.ws_manager import ws_manager
+from app.services.email_service import send_incident_assignment_email
 
 
 # ============================================================================
@@ -156,8 +158,8 @@ def trigger_assignation_notification(db: Session, incident: Incident):
     Trigger: Incident created or reassigned.
     Recipient: The assigned responsable.
     """
-    user_id = _get_user_id_by_username(db, incident.responsable)
-    if not user_id:
+    user = db.query(User).filter(User.username == incident.responsable).first()
+    if not user:
         return
 
     # Map criticite to priority
@@ -171,13 +173,21 @@ def trigger_assignation_notification(db: Session, incident: Incident):
 
     create_notification(
         db=db,
-        user_id=user_id,
+        user_id=user.id,
         incident_id=incident.id,
         notif_type="ASSIGNATION",
         titre="Nouvelle tache assignee",
         message=f"Incident sur {incident.equipement} ({incident.ligne}) - Criticite : {incident.criticite}",
         priority=priority
     )
+
+    # Send an email if the user has an email address
+    if user.email:
+        # Send email in background to avoid blocking the HTTP response
+        threading.Thread(
+            target=send_incident_assignment_email,
+            args=(user.email, user.username, incident)
+        ).start()
 
 
 def trigger_critical_notification(db: Session, incident: Incident):

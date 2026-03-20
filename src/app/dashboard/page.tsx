@@ -65,9 +65,6 @@ export default function DashboardPage() {
                     </div>
                 </div>
 
-                {/* ALERTS BANNER */}
-                {data?.alerts && <AlertBanner alerts={data.alerts} />}
-
                 {/* ERROR STATE */}
                 {error && (
                     <div className="enterprise-section !bg-rose-50/80 !border-rose-200/70 text-rose-900 animate-fade-in-up">
@@ -108,10 +105,7 @@ export default function DashboardPage() {
                                         title="Rendement Global"
                                         value={data.kpis.rendement_global.value}
                                         unit={data.kpis.rendement_global.unit}
-                                        previous={data.kpis.rendement_global.previous}
                                         target={data.kpis.rendement_global.target}
-                                        change={data.kpis.rendement_global.change}
-                                        trend={data.kpis.rendement_global.trend}
                                         status={data.kpis.rendement_global.status}
                                         index={0}
                                     />
@@ -121,10 +115,7 @@ export default function DashboardPage() {
                                         title="Taux Récupération"
                                         value={data.kpis.taux_recuperation_osmoseur.value}
                                         unit={data.kpis.taux_recuperation_osmoseur.unit}
-                                        previous={data.kpis.taux_recuperation_osmoseur.previous}
                                         target={data.kpis.taux_recuperation_osmoseur.target}
-                                        change={data.kpis.taux_recuperation_osmoseur.change}
-                                        trend={data.kpis.taux_recuperation_osmoseur.trend}
                                         status={data.kpis.taux_recuperation_osmoseur.status}
                                         index={1}
                                     />
@@ -133,11 +124,7 @@ export default function DashboardPage() {
                                     <KPICard
                                         title="Production Totale"
                                         value={data.kpis.production_totale.value.toLocaleString()}
-                                        unit={data.kpis.production_totale.unit}
-                                        previous={data.kpis.production_totale.previous}
                                         target={data.kpis.production_totale.target}
-                                        change={data.kpis.production_totale.change}
-                                        trend={data.kpis.production_totale.trend}
                                         status={data.kpis.production_totale.status}
                                         index={2}
                                     />
@@ -147,10 +134,7 @@ export default function DashboardPage() {
                                         title="Temps d'Arrêt"
                                         value={data.kpis.temps_arret.value}
                                         unit={data.kpis.temps_arret.unit}
-                                        previous={data.kpis.temps_arret.previous}
                                         target={data.kpis.temps_arret.target}
-                                        change={data.kpis.temps_arret.change}
-                                        trend={data.kpis.temps_arret.trend}
                                         status={data.kpis.temps_arret.status}
                                         index={3}
                                     />
@@ -160,10 +144,7 @@ export default function DashboardPage() {
                                         title="Qualité de l'eau"
                                         value={data.kpis.qualite_eau.value}
                                         unit={data.kpis.qualite_eau.unit}
-                                        previous={data.kpis.qualite_eau.previous}
                                         target={data.kpis.qualite_eau.target}
-                                        change={data.kpis.qualite_eau.change}
-                                        trend={data.kpis.qualite_eau.trend}
                                         status={data.kpis.qualite_eau.status}
                                         index={4}
                                     />

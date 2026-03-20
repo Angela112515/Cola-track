@@ -1,19 +1,11 @@
-"use client";
+"use client"
 
-import "./iot-monitoring.css";
-
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback } from "react"
 import {
-    Activity,
-    Wifi,
-    WifiOff,
-    Droplets,
-    Waves,
-    Gauge,
-    FlaskConical,
-    ArrowDownToLine,
-    ArrowUpFromLine,
-} from "lucide-react";
+    iotOsmoseurApi,
+    IoTOsmoseurReading,
+    IoTOsmoseurStatus,
+} from "@/services/iotOsmoseurService"
 import {
     LineChart,
     Line,
@@ -23,294 +15,395 @@ import {
     Tooltip,
     Legend,
     ResponsiveContainer,
-} from "recharts";
+} from "recharts"
+import { Activity, Wifi, WifiOff, Droplets, Gauge, FlaskConical, Waves } from "lucide-react"
 
-import iotOsmoseurService, {
-    type IoTOsmoseurReading,
-    type IoTOsmoseurStatus,
-} from "@/services/iotOsmoseurService";
+// ============================================================================
+// TYPES
+// ============================================================================
 
-// ---------------------------------------------------------------------------
-// Constants
-// ---------------------------------------------------------------------------
-
-const POLL_INTERVAL_MS = 3_000;
-const TIMESERIES_MINUTES = 5;
-
-const LINE_COLORS = {
-    ph: "#6366f1",      // indigo
-    tds: "#f59e0b",     // amber
-    turb_in: "#10b981", // emerald
-    turb_out: "#ef4444", // rose
-} as const;
-
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
-
-function formatTimestamp(iso: string): string {
-    const d = new Date(iso);
-    return d.toLocaleTimeString("fr-FR", {
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-    });
+interface ChartDataPoint {
+    time: string
+    ph: number | null
+    tds: number | null
+    turb_in: number | null
+    turb_out: number | null
 }
 
-function formatLastSeen(iso: string | null): string {
-    if (!iso) return "—";
-    const d = new Date(iso);
-    return d.toLocaleString("fr-FR", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-    });
+// ============================================================================
+// CONSTANTS
+// ============================================================================
+
+const POLL_INTERVAL_MS = 3000
+const TIMESERIES_MINUTES = 5
+
+const CHART_COLORS = {
+    ph: "#6366f1",       // indigo
+    tds: "#f59e0b",      // amber
+    turb_in: "#10b981",  // emerald
+    turb_out: "#ef4444", // red
 }
 
-// ---------------------------------------------------------------------------
-// Metric Card Sub-Component
-// ---------------------------------------------------------------------------
-
-interface MetricCardProps {
-    label: string;
-    value: number | null;
-    unit: string;
-    icon: React.ElementType;
-    color: string;
-}
-
-function MetricCard({ label, value, unit, icon: Icon, color }: MetricCardProps) {
-    return (
-        <div className="iot-metric-card">
-            <div className="iot-metric-header">
-                <div className="iot-metric-icon" style={{ color }}>
-                    <Icon size={18} />
-                </div>
-                <span className="iot-metric-label">{label}</span>
-            </div>
-            <div className="iot-metric-value">
-                {value !== null && value !== undefined ? (
-                    <>
-                        <span className="iot-metric-number">{value}</span>
-                        <span className="iot-metric-unit">{unit}</span>
-                    </>
-                ) : (
-                    <span className="iot-metric-empty">—</span>
-                )}
-            </div>
-        </div>
-    );
-}
-
-// ---------------------------------------------------------------------------
-// Custom Tooltip
-// ---------------------------------------------------------------------------
-
-function ChartTooltip({ active, payload, label }: any) {
-    if (!active || !payload?.length) return null;
-    return (
-        <div className="iot-chart-tooltip">
-            <p className="iot-chart-tooltip-label">{label}</p>
-            {payload.map((entry: any) => (
-                <p key={entry.dataKey} style={{ color: entry.color }}>
-                    {entry.name}: <strong>{entry.value?.toFixed(2) ?? "—"}</strong>
-                </p>
-            ))}
-        </div>
-    );
-}
-
-// ---------------------------------------------------------------------------
-// Main Page Component
-// ---------------------------------------------------------------------------
+// ============================================================================
+// COMPONENT
+// ============================================================================
 
 export default function IoTMonitoringPage() {
-    const [status, setStatus] = useState<IoTOsmoseurStatus | null>(null);
-    const [latest, setLatest] = useState<IoTOsmoseurReading | null>(null);
-    const [timeseries, setTimeseries] = useState<IoTOsmoseurReading[]>([]);
-    const [error, setError] = useState<string | null>(null);
-    const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+    const [status, setStatus] = useState<IoTOsmoseurStatus | null>(null)
+    const [latest, setLatest] = useState<IoTOsmoseurReading | null>(null)
+    const [chartData, setChartData] = useState<ChartDataPoint[]>([])
+    const [error, setError] = useState<string | null>(null)
+    const [isLoading, setIsLoading] = useState(true)
 
-    // Fetch all data in one pass
+    // ---- Data Fetching ----
     const fetchAll = useCallback(async () => {
         try {
-            const [statusData, latestData, tsData] = await Promise.all([
-                iotOsmoseurService.getStatus(),
-                iotOsmoseurService.getLatest(),
-                iotOsmoseurService.getTimeseries(TIMESERIES_MINUTES),
-            ]);
-            setStatus(statusData);
-            setLatest(latestData);
-            setTimeseries(tsData);
-            setError(null);
+            const [statusRes, timeseriesRes] = await Promise.all([
+                iotOsmoseurApi.getStatus(),
+                iotOsmoseurApi.getTimeseries(TIMESERIES_MINUTES),
+            ])
+
+            setStatus(statusRes)
+
+            // Try to get latest – may 404 if no data
+            try {
+                const latestRes = await iotOsmoseurApi.getLatest()
+                setLatest(latestRes)
+            } catch {
+                setLatest(null)
+            }
+
+            // Transform timeseries for Recharts
+            const points: ChartDataPoint[] = timeseriesRes.map((r) => ({
+                time: new Date(r.created_at).toLocaleTimeString("fr-FR", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    second: "2-digit",
+                }),
+                ph: r.ph,
+                tds: r.tds,
+                turb_in: r.turb_in,
+                turb_out: r.turb_out,
+            }))
+            setChartData(points)
+            setError(null)
         } catch {
-            setError("Unable to reach the IoT backend");
+            setError("Impossible de contacter le serveur")
+        } finally {
+            setIsLoading(false)
         }
-    }, []);
+    }, [])
 
-    // Polling effect
     useEffect(() => {
-        fetchAll();
-        intervalRef.current = setInterval(fetchAll, POLL_INTERVAL_MS);
-        return () => {
-            if (intervalRef.current) clearInterval(intervalRef.current);
-        };
-    }, [fetchAll]);
+        fetchAll()
+        const interval = setInterval(fetchAll, POLL_INTERVAL_MS)
+        return () => clearInterval(interval)
+    }, [fetchAll])
 
-    // Prepare chart data
-    const chartData = timeseries.map((r) => ({
-        time: formatTimestamp(r.created_at),
-        ph: r.ph,
-        tds: r.tds,
-        turb_in: r.turb_in,
-        turb_out: r.turb_out,
-    }));
-
-    const isConnected = status?.status === "CONNECTED";
+    // ---- Loading State ----
+    if (isLoading) {
+        return (
+            <div className="flex items-center justify-center h-full min-h-[400px]">
+                <div className="flex flex-col items-center gap-3">
+                    <div className="w-8 h-8 border-3 border-slate-300 border-t-indigo-500 rounded-full animate-spin" />
+                    <span className="text-sm text-slate-500">Chargement des données…</span>
+                </div>
+            </div>
+        )
+    }
 
     return (
-        <div className="iot-monitoring-page">
-            {/* Page Header */}
-            <header className="iot-page-header">
-                <div className="iot-page-title-group">
-                    <Activity size={28} className="iot-page-icon" />
-                    <div>
-                        <h1 className="iot-page-title">IoT Monitoring — Osmoseur</h1>
-                        <p className="iot-page-subtitle">Prototype ESP32 · Données temps-réel</p>
-                    </div>
+        <div className="space-y-6">
+            {/* ── Page Header ── */}
+            <div className="flex items-center gap-3">
+                <div className="p-2.5 rounded-xl bg-indigo-50">
+                    <Activity className="h-6 w-6 text-indigo-600" />
                 </div>
-            </header>
+                <div>
+                    <h1 className="text-2xl font-bold text-slate-800">
+                        IoT Monitoring
+                        <span className="ml-2 text-xs font-normal px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 align-middle">
+                            Prototype
+                        </span>
+                    </h1>
+                    <p className="text-sm text-slate-500">Données temps réel du prototype</p>
+                </div>
+            </div>
 
+            {/* ── Error Banner ── */}
             {error && (
-                <div className="iot-error-banner">
-                    <WifiOff size={16} />
-                    <span>{error}</span>
+                <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                    {error}
                 </div>
             )}
 
-            {/* ─── A. Status Card ───────────────────────────────────────────── */}
-            <section className="iot-section">
-                <div className="iot-status-card">
-                    <div className="iot-status-left">
-                        <div className={`iot-status-badge ${isConnected ? "connected" : "disconnected"}`}>
-                            {isConnected ? <Wifi size={16} /> : <WifiOff size={16} />}
-                            <span>{isConnected ? "Connecté" : "Déconnecté"}</span>
-                        </div>
-                    </div>
-                    <div className="iot-status-right">
-                        <span className="iot-status-label">Dernière mise à jour</span>
-                        <span className="iot-status-time">
-                            {formatLastSeen(status?.last_seen ?? null)}
-                        </span>
-                    </div>
-                </div>
-            </section>
+            {/* ── Row 1: Status + Latest Values ── */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                {/* A. Status Card */}
+                <StatusCard status={status} />
 
-            {/* ─── B. Latest Values Grid ────────────────────────────────────── */}
-            <section className="iot-section">
-                <h2 className="iot-section-title">Valeurs Actuelles</h2>
-                {latest ? (
-                    <div className="iot-metrics-grid">
-                        <MetricCard label="Débit Entrée" value={latest.debit_in} unit="L/h" icon={ArrowDownToLine} color="#3b82f6" />
-                        <MetricCard label="Turbidité Entrée" value={latest.turb_in} unit="NTU" icon={Waves} color="#10b981" />
-                        <MetricCard label="pH" value={latest.ph} unit="" icon={FlaskConical} color="#6366f1" />
-                        <MetricCard label="TDS" value={latest.tds} unit="ppm" icon={Droplets} color="#f59e0b" />
-                        <MetricCard label="Débit Sortie" value={latest.debit_out} unit="L/h" icon={ArrowUpFromLine} color="#8b5cf6" />
-                        <MetricCard label="Turbidité Sortie" value={latest.turb_out} unit="NTU" icon={Gauge} color="#ef4444" />
-                    </div>
-                ) : (
-                    <div className="iot-no-data">
-                        <Droplets size={32} />
-                        <p>Aucune donnée reçue</p>
-                        <span>En attente des relevés du capteur ESP32…</span>
-                    </div>
-                )}
-            </section>
+                {/* B. Latest Values Card */}
+                <LatestValuesCard latest={latest} />
+            </div>
 
-            {/* ─── C. Real-Time Chart ───────────────────────────────────────── */}
-            <section className="iot-section">
-                <h2 className="iot-section-title">
-                    Courbes Temps-Réel
-                    <span className="iot-section-badge">
-                        {TIMESERIES_MINUTES} min
-                    </span>
-                </h2>
-                {chartData.length > 0 ? (
-                    <div className="iot-chart-container">
-                        <ResponsiveContainer width="100%" height={360}>
-                            <LineChart data={chartData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
-                                <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.15)" />
-                                <XAxis
-                                    dataKey="time"
-                                    tick={{ fill: "#94a3b8", fontSize: 11 }}
-                                    tickLine={false}
-                                    axisLine={{ stroke: "rgba(148,163,184,0.2)" }}
-                                />
-                                <YAxis
-                                    tick={{ fill: "#94a3b8", fontSize: 11 }}
-                                    tickLine={false}
-                                    axisLine={{ stroke: "rgba(148,163,184,0.2)" }}
-                                />
-                                <Tooltip content={<ChartTooltip />} />
-                                <Legend
-                                    wrapperStyle={{ paddingTop: 12, fontSize: 12 }}
-                                    iconType="circle"
-                                    iconSize={8}
-                                />
-                                <Line
-                                    type="monotone"
-                                    dataKey="ph"
-                                    name="pH"
-                                    stroke={LINE_COLORS.ph}
-                                    strokeWidth={2}
-                                    dot={false}
-                                    activeDot={{ r: 4 }}
-                                    isAnimationActive={false}
-                                />
-                                <Line
-                                    type="monotone"
-                                    dataKey="tds"
-                                    name="TDS"
-                                    stroke={LINE_COLORS.tds}
-                                    strokeWidth={2}
-                                    dot={false}
-                                    activeDot={{ r: 4 }}
-                                    isAnimationActive={false}
-                                />
-                                <Line
-                                    type="monotone"
-                                    dataKey="turb_in"
-                                    name="Turb. Entrée"
-                                    stroke={LINE_COLORS.turb_in}
-                                    strokeWidth={2}
-                                    dot={false}
-                                    activeDot={{ r: 4 }}
-                                    isAnimationActive={false}
-                                />
-                                <Line
-                                    type="monotone"
-                                    dataKey="turb_out"
-                                    name="Turb. Sortie"
-                                    stroke={LINE_COLORS.turb_out}
-                                    strokeWidth={2}
-                                    dot={false}
-                                    activeDot={{ r: 4 }}
-                                    isAnimationActive={false}
-                                />
-                            </LineChart>
-                        </ResponsiveContainer>
-                    </div>
-                ) : (
-                    <div className="iot-no-data">
-                        <Activity size={32} />
-                        <p>Pas de données à afficher</p>
-                        <span>Le graphique sera alimenté dès réception des relevés.</span>
-                    </div>
-                )}
-            </section>
+            {/* ── Row 2: Real-Time Chart ── */}
+            <RealtimeChart data={chartData} />
         </div>
-    );
+    )
+}
+
+// ============================================================================
+// STATUS CARD
+// ============================================================================
+
+function StatusCard({ status }: { status: IoTOsmoseurStatus | null }) {
+    const isConnected = status?.status === "CONNECTED"
+
+    const lastSeen = status?.last_seen
+        ? new Date(status.last_seen).toLocaleString("fr-FR", {
+              day: "2-digit",
+              month: "2-digit",
+              year: "numeric",
+              hour: "2-digit",
+              minute: "2-digit",
+              second: "2-digit",
+          })
+        : "—"
+
+    return (
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="flex items-center justify-between mb-4">
+                <h2 className="text-sm font-semibold text-slate-600 uppercase tracking-wider">
+                    État Connexion
+                </h2>
+                {isConnected ? (
+                    <Wifi className="h-5 w-5 text-emerald-500" />
+                ) : (
+                    <WifiOff className="h-5 w-5 text-red-400" />
+                )}
+            </div>
+
+            <div className="flex items-center gap-3">
+                <span
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium ${
+                        isConnected
+                            ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200"
+                            : "bg-red-50 text-red-700 ring-1 ring-red-200"
+                    }`}
+                >
+                    <span
+                        className={`w-2 h-2 rounded-full ${
+                            isConnected ? "bg-emerald-500 animate-pulse" : "bg-red-400"
+                        }`}
+                    />
+                    {isConnected ? "Connecté" : "Déconnecté"}
+                </span>
+            </div>
+
+            <p className="mt-4 text-xs text-slate-400">
+                Dernière donnée : <span className="text-slate-600 font-medium">{lastSeen}</span>
+            </p>
+        </div>
+    )
+}
+
+// ============================================================================
+// LATEST VALUES CARD
+// ============================================================================
+
+interface MetricCardProps {
+    label: string
+    value: number | null | undefined
+    unit: string
+    icon: React.ReactNode
+    color: string
+}
+
+function MetricTile({ label, value, unit, icon, color }: MetricCardProps) {
+    return (
+        <div className="flex items-start gap-3 p-4 rounded-lg bg-slate-50/80 border border-slate-100">
+            <div className={`p-2 rounded-lg ${color}`}>{icon}</div>
+            <div className="min-w-0">
+                <p className="text-xs text-slate-500 truncate">{label}</p>
+                <p className="text-lg font-bold text-slate-800 mt-0.5">
+                    {value != null ? value.toFixed(2) : "—"}
+                    <span className="text-xs font-normal text-slate-400 ml-1">{unit}</span>
+                </p>
+            </div>
+        </div>
+    )
+}
+
+function LatestValuesCard({ latest }: { latest: IoTOsmoseurReading | null }) {
+    if (!latest) {
+        return (
+            <div className="lg:col-span-2 rounded-xl border border-slate-200 bg-white p-5 shadow-sm flex items-center justify-center">
+                <p className="text-slate-400 text-sm">Aucune donnée disponible</p>
+            </div>
+        )
+    }
+
+    const metrics: MetricCardProps[] = [
+        {
+            label: "Débit Entrée",
+            value: latest.debit_in,
+            unit: "imp/s",
+            icon: <Droplets className="h-4 w-4 text-blue-600" />,
+            color: "bg-blue-50",
+        },
+        {
+            label: "Turbidité Entrée",
+            value: latest.turb_in,
+            unit: "V",
+            icon: <Waves className="h-4 w-4 text-emerald-600" />,
+            color: "bg-emerald-50",
+        },
+        {
+            label: "pH",
+            value: latest.ph,
+            unit: "",
+            icon: <FlaskConical className="h-4 w-4 text-indigo-600" />,
+            color: "bg-indigo-50",
+        },
+        {
+            label: "TDS",
+            value: latest.tds,
+            unit: "ppm",
+            icon: <Gauge className="h-4 w-4 text-amber-600" />,
+            color: "bg-amber-50",
+        },
+        {
+            label: "Débit Sortie",
+            value: latest.debit_out,
+            unit: "imp/s",
+            icon: <Droplets className="h-4 w-4 text-cyan-600" />,
+            color: "bg-cyan-50",
+        },
+        {
+            label: "Turbidité Sortie",
+            value: latest.turb_out,
+            unit: "V",
+            icon: <Waves className="h-4 w-4 text-red-500" />,
+            color: "bg-red-50",
+        },
+    ]
+
+    return (
+        <div className="lg:col-span-2 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h2 className="text-sm font-semibold text-slate-600 uppercase tracking-wider mb-4">
+                Dernières Valeurs
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                {metrics.map((m) => (
+                    <MetricTile key={m.label} {...m} />
+                ))}
+            </div>
+        </div>
+    )
+}
+
+// ============================================================================
+// REAL-TIME CHART
+// ============================================================================
+
+function RealtimeChart({ data }: { data: ChartDataPoint[] }) {
+    if (data.length === 0) {
+        return (
+            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm flex items-center justify-center h-80">
+                <p className="text-slate-400 text-sm">
+                    En attente de données pour le graphique…
+                </p>
+            </div>
+        )
+    }
+
+    return (
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h2 className="text-sm font-semibold text-slate-600 uppercase tracking-wider mb-4">
+                Graphique Temps Réel
+                <span className="ml-2 text-xs font-normal text-slate-400">
+                    (dernières {TIMESERIES_MINUTES} min)
+                </span>
+            </h2>
+
+            <div className="h-80">
+                <ResponsiveContainer width="100%" height="100%">
+                    <LineChart
+                        data={data}
+                        margin={{ top: 5, right: 20, left: 0, bottom: 5 }}
+                    >
+                        <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                        <XAxis
+                            dataKey="time"
+                            tick={{ fontSize: 11, fill: "#94a3b8" }}
+                            interval="preserveStartEnd"
+                        />
+                        <YAxis 
+                            yAxisId="left"
+                            tick={{ fontSize: 11, fill: "#94a3b8" }} 
+                            label={{ value: 'TDS (ppm)', angle: -90, position: 'insideLeft', fontSize: 11, fill: "#94a3b8" }}
+                        />
+                        <YAxis 
+                            yAxisId="right" 
+                            orientation="right" 
+                            tick={{ fontSize: 11, fill: "#94a3b8" }} 
+                            label={{ value: 'pH / Turbidité', angle: 90, position: 'insideRight', fontSize: 11, fill: "#94a3b8" }}
+                            domain={[0, 'dataMax + 2']}
+                        />
+                        <Tooltip
+                            contentStyle={{
+                                backgroundColor: "#ffffff",
+                                border: "1px solid #e2e8f0",
+                                borderRadius: "8px",
+                                fontSize: "12px",
+                            }}
+                        />
+                        <Legend
+                            wrapperStyle={{ fontSize: "12px", paddingTop: "8px" }}
+                        />
+                        <Line
+                            yAxisId="right"
+                            type="monotone"
+                            dataKey="ph"
+                            name="pH"
+                            stroke={CHART_COLORS.ph}
+                            strokeWidth={2}
+                            dot={false}
+                            animationDuration={300}
+                        />
+                        <Line
+                            yAxisId="left"
+                            type="monotone"
+                            dataKey="tds"
+                            name="TDS (ppm)"
+                            stroke={CHART_COLORS.tds}
+                            strokeWidth={2}
+                            dot={false}
+                            animationDuration={300}
+                        />
+                        <Line
+                            yAxisId="right"
+                            type="monotone"
+                            dataKey="turb_in"
+                            name="Turb. Entrée (V)"
+                            stroke={CHART_COLORS.turb_in}
+                            strokeWidth={2}
+                            dot={false}
+                            animationDuration={300}
+                        />
+                        <Line
+                            yAxisId="right"
+                            type="monotone"
+                            dataKey="turb_out"
+                            name="Turb. Sortie (V)"
+                            stroke={CHART_COLORS.turb_out}
+                            strokeWidth={2}
+                            dot={false}
+                            animationDuration={300}
+                        />
+                    </LineChart>
+                </ResponsiveContainer>
+            </div>
+        </div>
+    )
 }

@@ -79,10 +79,40 @@ class Settings(BaseSettings):
     """JWT token expiration time in minutes"""
     
     # ============================================================================
+    # EMAIL / SMTP CONFIGURATION
+    # ============================================================================
+    SMTP_HOST: str = "smtp.gmail.com"
+    """SMTP server hostname"""
+    
+    SMTP_PORT: int = 587
+    """SMTP server port (587 for TLS, 465 for SSL)"""
+    
+    SMTP_USER: str = ""
+    """SMTP authentication username (email address)"""
+    
+    SMTP_PASSWORD: str = ""
+    """SMTP authentication password (App Password for Gmail)"""
+    
+    SMTP_FROM_EMAIL: str = ""
+    """Sender email address"""
+    
+    SMTP_FROM_NAME: str = "Colatrack Platform"
+    """Sender display name"""
+    
+    PLATFORM_URL: str = "http://localhost:3000"
+    """Platform URL included in welcome emails"""
+    
+    # ============================================================================
     # RATE LIMITING CONFIGURATION
     # ============================================================================
     RATE_LIMIT_PER_MINUTE: int = 60
     """Maximum number of requests per minute per IP address"""
+    
+    # ============================================================================
+    # AI / LLM CONFIGURATION
+    # ============================================================================
+    GEMINI_API_KEY: str = ""
+    """Google Gemini API Key for ColaAssist chat"""
     
     class Config:
         """Pydantic configuration"""

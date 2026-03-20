@@ -97,6 +97,11 @@ export interface DiagnosisResponse {
 }
 
 // Layer 4 — Prognostics / Forecast
+export interface ForecastData {
+    timestamp: string;
+    forecasted_health: number;
+}
+
 export interface ParameterForecast {
     parameter: string;
     current_value: number;

@@ -1,5 +1,6 @@
 "use client"
 
+import { useState, useMemo } from "react"
 import { CardContent, CardDescription } from "@/components/ui/Card"
 import {
     ResponsiveContainer,
@@ -12,6 +13,8 @@ import {
     BarChart,
     Bar,
 } from "@/lib/dynamicCharts"
+
+type ChartPeriod = "7" | "30" | "90" | "all"
 
 interface TimeSeriesChartProps {
     data: any[]
@@ -30,6 +33,23 @@ export function TimeSeriesChart({
     color = "#059669",
     unit = ""
 }: TimeSeriesChartProps) {
+    const [chartPeriod, setChartPeriod] = useState<ChartPeriod>("all")
+
+    // Filter data based on the selected period
+    const filteredData = useMemo(() => {
+        if (chartPeriod === "all" || !data || data.length === 0) return data
+
+        const now = new Date()
+        const daysBack = parseInt(chartPeriod)
+        const cutoffDate = new Date(now)
+        cutoffDate.setDate(cutoffDate.getDate() - daysBack)
+
+        return data.filter((point) => {
+            const pointDate = new Date(point.date)
+            return pointDate >= cutoffDate
+        })
+    }, [data, chartPeriod])
+
     return (
         <div className="chart-watermark relative">
             {/* Enterprise Chart Header */}
@@ -40,11 +60,15 @@ export function TimeSeriesChart({
                         <p className="text-xs text-slate-400 mt-0.5 font-medium">{description}</p>
                     )}
                 </div>
-                <select className="text-xs font-medium text-slate-500 bg-slate-50 border border-slate-200/70 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-slate-300 cursor-pointer hover:bg-slate-100 transition-colors">
-                    <option>7 derniers jours</option>
-                    <option>30 derniers jours</option>
-                    <option>90 derniers jours</option>
-                    <option>Personnalisé</option>
+                <select
+                    value={chartPeriod}
+                    onChange={(e) => setChartPeriod(e.target.value as ChartPeriod)}
+                    className="text-xs font-medium text-slate-500 bg-slate-50 border border-slate-200/70 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-slate-300 cursor-pointer hover:bg-slate-100 transition-colors"
+                >
+                    <option value="7">7 derniers jours</option>
+                    <option value="30">30 derniers jours</option>
+                    <option value="90">90 derniers jours</option>
+                    <option value="all">Personnalisé</option>
                 </select>
             </div>
 
@@ -54,7 +78,7 @@ export function TimeSeriesChart({
             {/* Chart Area */}
             <div className="h-[320px] w-full px-8 pt-4 pb-6 relative z-[1]">
                 <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={data} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+                    <AreaChart data={filteredData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                         <defs>
                             <linearGradient id={`color-${metricKey}`} x1="0" y1="0" x2="0" y2="1">
                                 <stop offset="5%" stopColor={color} stopOpacity={0.25} />

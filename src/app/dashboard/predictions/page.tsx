@@ -97,16 +97,17 @@ export default function PredictionsPage() {
         return () => clearInterval(interval);
     }, [selectedMachine]);
 
+    const isOsmoseur = selectedMachine === "OSM-001";
+
     // Loading state
     if (isLoading && !prediction) {
         return (
-            <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center gap-4">
+            <div className="min-h-screen flex flex-col items-center justify-center gap-4" style={{ background: 'var(--bg-base, #F8FAFC)' }}>
                 <div className="relative">
-                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
-                    <Cpu className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 h-5 w-5 text-indigo-500" />
+                    <div className="animate-spin rounded-full h-12 w-12 border-b-2" style={{ borderColor: 'var(--accent-red, #D92B2B)' }}></div>
+                    <Cpu className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 h-5 w-5" style={{ color: 'var(--accent-red, #D92B2B)' }} />
                 </div>
-                <p className="text-slate-500 font-medium">Analyse IA en cours...</p>
-                <p className="text-xs text-slate-400">Chargement des 5 couches analytiques</p>
+                <p className="font-medium" style={{ color: 'var(--text-tertiary, #64748B)' }}>Analyse IA en cours...</p>
             </div>
         );
     }
@@ -114,49 +115,52 @@ export default function PredictionsPage() {
     // No data
     if (!prediction) {
         return (
-            <div className="min-h-screen bg-slate-50 p-6 flex items-center justify-center">
-                <div className="bg-white p-8 rounded-lg shadow-sm border border-slate-200 text-center">
-                    <Settings2 className="h-16 w-16 text-slate-300 mx-auto mb-4" />
-                    <h2 className="text-xl font-bold text-slate-700">Aucune donnée prédictive</h2>
-                    <p className="text-slate-500 mt-2">Le moteur IA n'a pas encore analysé cette machine.</p>
+            <div className="min-h-screen p-6 flex items-center justify-center" style={{ background: 'var(--bg-base, #F8FAFC)' }}>
+                <div className="p-8 rounded-xl shadow-sm text-center" style={{ background: 'var(--bg-surface, #FFFFFF)', border: '1px solid var(--border-default, #E2E8F0)' }}>
+                    <Settings2 className="h-16 w-16 mx-auto mb-4" style={{ color: 'var(--text-muted, #94A3B8)' }} />
+                    <h2 className="text-xl font-bold" style={{ color: 'var(--text-secondary, #334155)' }}>Aucune donnée prédictive</h2>
+                    <p className="mt-2" style={{ color: 'var(--text-tertiary, #64748B)' }}>Le moteur IA n'a pas encore analysé cette machine.</p>
                 </div>
             </div>
         );
     }
 
-    const isOsmoseur = selectedMachine === "OSM-001";
-
     return (
-        <div className="min-h-screen bg-slate-50">
+        <div className="min-h-screen" style={{ background: 'var(--bg-base, #F8FAFC)' }}>
             <div className="max-w-[1400px] mx-auto p-4 sm:p-6 lg:p-8 space-y-10">
 
                 {/* ================================================================ */}
                 {/* HEADER                                                          */}
                 {/* ================================================================ */}
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-6 border-b border-slate-200">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-6" style={{ borderBottom: '1px solid var(--border-default, #E2E8F0)' }}>
                     <div>
-                        <h1 className="text-3xl font-bold text-slate-900 tracking-tight flex items-center gap-3">
-                            <Cpu className="w-8 h-8 text-indigo-600" />
-                            AI Diagnostic Center
+                        <h1 className="text-3xl font-bold tracking-tight flex items-center gap-3" style={{ color: 'var(--text-primary, #0F172A)' }}>
+                            Prédictions et aide à la décision
                         </h1>
-                        <p className="text-slate-500 mt-1">
-                            Système de Maintenance Prédictive Intelligent — Architecture Analytique en 5 Couches
-                        </p>
                     </div>
 
                     <div className="mt-4 sm:mt-0 flex flex-col items-end gap-2">
-                        <span className="text-xs font-semibold text-slate-400 uppercase tracking-widest">SÉLECTION ÉQUIPEMENT</span>
+                        <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: 'var(--text-muted, #94A3B8)' }}>SÉLECTION ÉQUIPEMENT</span>
                         <div className="w-64 relative">
                             <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
-                                {isOsmoseur ? <Droplets className="h-4 w-4 text-blue-500" /> : <Thermometer className="h-4 w-4 text-orange-500" />}
+                                {isOsmoseur
+                                    ? <Droplets className="h-4 w-4" style={{ color: 'var(--secondary-500, #2563EB)' }} />
+                                    : <Thermometer className="h-4 w-4" style={{ color: 'var(--status-warning-500, #F59E0B)' }} />
+                                }
                             </div>
                             <select
                                 value={selectedMachine}
                                 onChange={(e) => setSelectedMachine(e.target.value as any)}
-                                className="w-full bg-white border border-slate-300 rounded-md py-2 pl-10 pr-4 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 appearance-none font-medium text-slate-700"
+                                className="w-full rounded-lg py-2 pl-10 pr-4 shadow-sm appearance-none font-medium text-sm transition-all duration-200"
+                                style={{
+                                    background: 'var(--bg-surface, #FFFFFF)',
+                                    border: '1px solid var(--border-default, #E2E8F0)',
+                                    color: 'var(--text-secondary, #334155)',
+                                    outline: 'none',
+                                }}
                             >
-                                <option value="OSM-001">Osmoseur (Ligne A)</option>
-                                <option value="RMP-001">Remplisseuse (Ligne A)</option>
+                                <option value="OSM-001">Osmoseur</option>
+                                <option value="RMP-001">Remplisseuse</option>
                             </select>
                         </div>
                     </div>
@@ -166,8 +170,8 @@ export default function PredictionsPage() {
                 {/* SECTION 1 — SITUATION AWARENESS                                 */}
                 {/* ================================================================ */}
                 <section>
-                    <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">
-                        1️⃣ Situation Awareness — État Global de la Machine
+                    <h2 className="section-title section-title--kpi mb-5">
+                        État Global de la Machine
                     </h2>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-4">
                         <HealthCard healthIndex={prediction.health_index} />
@@ -182,8 +186,8 @@ export default function PredictionsPage() {
                 {/* SECTION 2 — ANOMALIES & EVENTS                                 */}
                 {/* ================================================================ */}
                 <section>
-                    <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">
-                        2️⃣ Anomaly Detection — Événements & Paramètres Anormaux
+                    <h2 className="section-title section-title--operations mb-5">
+                        Événements & Paramètres Anormaux
                     </h2>
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
                         <div className="lg:col-span-2 space-y-5">
@@ -200,8 +204,8 @@ export default function PredictionsPage() {
                 {/* SECTION 3 — ROOT CAUSE ANALYSIS                                 */}
                 {/* ================================================================ */}
                 <section>
-                    <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">
-                        3️⃣ Root Cause Analysis — Diagnostic Intelligent
+                    <h2 className="section-title section-title--analysis mb-5">
+                        Analyse causes racines
                     </h2>
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
                         <DiagnosticCards
@@ -223,8 +227,8 @@ export default function PredictionsPage() {
                 {/* SECTION 4 — MACHINE BEHAVIOUR                                   */}
                 {/* ================================================================ */}
                 <section>
-                    <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">
-                        4️⃣ Machine Behaviour — Tendances Capteurs & Dégradation
+                    <h2 className="section-title section-title--analysis mb-5">
+                        Tendances Capteurs & Dégradation
                     </h2>
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
                         <SensorTrendsChart data={sensorTrends} machineId={selectedMachine} isLoading={isLoading} />
@@ -236,42 +240,45 @@ export default function PredictionsPage() {
                 {/* SECTION 5 — PROGNOSTICS                                         */}
                 {/* ================================================================ */}
                 <section>
-                    <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">
-                        5️⃣ Prognostics — Prévisions & Remaining Useful Life
+                    <h2 className="section-title section-title--operations mb-5">
+                        Prévisions & Remaining Useful Life
                     </h2>
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
                         <RULEstimationPanel rul={forecastData?.rul || null} isLoading={isLoading} />
                         {/* Parameter Forecast Summary */}
                         {forecastData?.parameter_forecasts && forecastData.parameter_forecasts.length > 0 && (
-                            <div className="p-6 bg-white rounded-xl shadow-sm border border-gray-100">
-                                <h3 className="text-lg font-semibold text-gray-900 mb-4">Prévision des Paramètres Critiques</h3>
+                            <div className="p-6 rounded-xl shadow-sm" style={{ background: 'var(--bg-surface, #FFFFFF)', border: '1px solid var(--border-default, #E2E8F0)' }}>
+                                <h3 className="text-lg font-semibold mb-4" style={{ color: 'var(--text-primary, #0F172A)' }}>Prévision des Paramètres Critiques</h3>
                                 <div className="overflow-x-auto">
-                                    <table className="min-w-full divide-y divide-gray-200">
+                                    <table className="min-w-full" style={{ borderCollapse: 'separate', borderSpacing: 0 }}>
                                         <thead>
-                                            <tr>
-                                                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Paramètre</th>
-                                                <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase">Actuel</th>
-                                                <th className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase">Tendance</th>
+                                            <tr style={{ borderBottom: '1px solid var(--border-default, #E2E8F0)' }}>
+                                                <th className="px-3 py-2.5 text-left text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-tertiary, #64748B)' }}>Paramètre</th>
+                                                <th className="px-3 py-2.5 text-right text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-tertiary, #64748B)' }}>Actuel</th>
+                                                <th className="px-3 py-2.5 text-right text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-tertiary, #64748B)' }}>Tendance</th>
                                                 {Object.keys(forecastData.parameter_forecasts[0]?.forecasts || {}).map(h => (
-                                                    <th key={h} className="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase">{h}</th>
+                                                    <th key={h} className="px-3 py-2.5 text-right text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-tertiary, #64748B)' }}>{h}</th>
                                                 ))}
                                             </tr>
                                         </thead>
-                                        <tbody className="divide-y divide-gray-100">
+                                        <tbody>
                                             {forecastData.parameter_forecasts.map((pf, idx) => (
-                                                <tr key={idx} className="hover:bg-gray-50">
-                                                    <td className="px-3 py-2 text-sm font-medium text-gray-900">{pf.parameter}</td>
-                                                    <td className="px-3 py-2 text-sm text-right text-gray-700">{pf.current_value}</td>
-                                                    <td className="px-3 py-2 text-sm text-right">
-                                                        <span className={`px-2 py-0.5 rounded text-xs font-medium ${pf.trend_direction === 'rising' ? 'bg-red-100 text-red-700' :
+                                                <tr key={idx} className="transition-colors" style={{ borderBottom: '1px solid var(--border-light, #F1F5F9)' }}
+                                                    onMouseEnter={e => (e.currentTarget.style.background = 'var(--hover-row, #F8FAFC)')}
+                                                    onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
+                                                >
+                                                    <td className="px-3 py-2.5 text-sm font-medium" style={{ color: 'var(--text-primary, #0F172A)' }}>{pf.parameter}</td>
+                                                    <td className="px-3 py-2.5 text-sm text-right" style={{ color: 'var(--text-secondary, #334155)' }}>{pf.current_value}</td>
+                                                    <td className="px-3 py-2.5 text-sm text-right">
+                                                        <span className={`px-2 py-0.5 rounded text-xs font-semibold ${pf.trend_direction === 'rising' ? 'bg-rose-100 text-rose-700' :
                                                             pf.trend_direction === 'falling' ? 'bg-blue-100 text-blue-700' :
-                                                                'bg-gray-100 text-gray-600'
+                                                                'bg-slate-100 text-slate-600'
                                                             }`}>
                                                             {pf.trend_direction === 'rising' ? '↑' : pf.trend_direction === 'falling' ? '↓' : '→'} {pf.trend_direction}
                                                         </span>
                                                     </td>
                                                     {Object.values(pf.forecasts).map((val, vidx) => (
-                                                        <td key={vidx} className="px-3 py-2 text-sm text-right text-gray-600 font-mono">
+                                                        <td key={vidx} className="px-3 py-2.5 text-sm text-right font-mono" style={{ color: 'var(--text-tertiary, #64748B)' }}>
                                                             {val}
                                                         </td>
                                                     ))}
@@ -289,16 +296,20 @@ export default function PredictionsPage() {
                 {/* SECTION 6 — DECISION SUPPORT                                    */}
                 {/* ================================================================ */}
                 <section className="pb-12">
-                    <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">
-                        6️⃣ Decision Support — Recommandations de Maintenance
+                    <h2 className="section-title section-title--kpi mb-5">
+                        Recommandations de Maintenance
                     </h2>
                     <RecommendationCards
                         recommendation={recommendations?.recommendation || null}
                         isLoading={isLoading}
                     />
-                </section>
+                    </section>
 
+                    {/* ColaAssist Context Data */}
+                    <div id="cola-context-machine" data-machine={selectedMachine} style={{display: 'none'}} />
+                    <div id="cola-context-indicators" data-indicators={`Santé: ${prediction?.health_index || 'N/A'}% | Alerte: ${prediction?.alert_level || 'N/A'}`} style={{display: 'none'}} />
+
+                </div>
             </div>
-        </div>
-    );
-}
+        );
+    }

@@ -12,15 +12,15 @@ interface AnomaliesTableProps {
 export default function AnomaliesTable({ history, isLoading }: AnomaliesTableProps) {
     if (isLoading) return null;
 
-    // Filter historical states where an alert was generated or failure probability was high
     const anomalies = history.filter(h => h.alert_level > 0 || h.failure_probability > 0.5);
 
     if (anomalies.length === 0) {
         return (
-            <div className="p-6 bg-white rounded-xl shadow-sm border border-gray-100 h-full flex flex-col items-center justify-center text-center">
-                <CheckCircle className="w-10 h-10 text-green-500 mb-3" />
-                <h3 className="text-lg font-medium text-gray-900">Aucune Anomalie Récente</h3>
-                <p className="text-sm text-gray-500 mt-1">
+            <div className="p-6 rounded-xl shadow-sm h-full flex flex-col items-center justify-center text-center"
+                style={{ background: 'var(--bg-surface, #FFFFFF)', border: '1px solid var(--border-default, #E2E8F0)' }}>
+                <CheckCircle className="w-10 h-10 mb-3" style={{ color: 'var(--status-success-600, #059669)' }} />
+                <h3 className="text-lg font-medium" style={{ color: 'var(--text-primary, #0F172A)' }}>Aucune Anomalie Récente</h3>
+                <p className="text-sm mt-1" style={{ color: 'var(--text-tertiary, #64748B)' }}>
                     L'intelligence artificielle n'a détecté aucun comportement hors norme sur les deux dernières heures.
                 </p>
             </div>
@@ -28,42 +28,47 @@ export default function AnomaliesTable({ history, isLoading }: AnomaliesTablePro
     }
 
     return (
-        <div className="p-6 bg-white rounded-xl shadow-sm border border-gray-100 flex flex-col">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center flex-shrink-0">
-                <AlertCircle className="w-5 h-5 mr-2 text-rose-500" />
+        <div className="p-6 rounded-xl shadow-sm flex flex-col"
+            style={{ background: 'var(--bg-surface, #FFFFFF)', border: '1px solid var(--border-default, #E2E8F0)' }}>
+            <h3 className="text-lg font-semibold mb-4 flex items-center flex-shrink-0" style={{ color: 'var(--text-primary, #0F172A)' }}>
+                <AlertCircle className="w-5 h-5 mr-2" style={{ color: 'var(--status-danger-600, #E11D48)' }} />
                 Anomalies Récentes (IA)
             </h3>
 
             <div className="overflow-auto max-h-[400px]">
-                <table className="min-w-full divide-y divide-gray-200">
-                    <thead className="bg-gray-50 sticky top-0">
-                        <tr>
-                            <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <table className="min-w-full">
+                    <thead className="sticky top-0" style={{ background: 'var(--bg-elevated, #F1F5F9)' }}>
+                        <tr style={{ borderBottom: '1px solid var(--border-default, #E2E8F0)' }}>
+                            <th scope="col" className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-tertiary, #64748B)' }}>
                                 Heure
                             </th>
-                            <th scope="col" className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <th scope="col" className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-tertiary, #64748B)' }}>
                                 Sévérité
                             </th>
-                            <th scope="col" className="px-3 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <th scope="col" className="px-3 py-3 text-right text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-tertiary, #64748B)' }}>
                                 Prob. Panne
                             </th>
                         </tr>
                     </thead>
-                    <tbody className="bg-white divide-y divide-gray-100">
+                    <tbody>
                         {anomalies.map((anomaly, idx) => (
-                            <tr key={idx} className="hover:bg-gray-50 transition-colors">
-                                <td className="px-3 py-3 whitespace-nowrap text-sm text-gray-600">
+                            <tr key={idx} className="transition-colors"
+                                style={{ borderBottom: '1px solid var(--border-light, #F1F5F9)' }}
+                                onMouseEnter={e => (e.currentTarget.style.background = 'var(--hover-row, #F8FAFC)')}
+                                onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
+                            >
+                                <td className="px-3 py-3 whitespace-nowrap text-sm" style={{ color: 'var(--text-tertiary, #64748B)' }}>
                                     {new Date(anomaly.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                                 </td>
                                 <td className="px-3 py-3 whitespace-nowrap">
-                                    <span className={`inline-flex items-center rounded-md px-2 py-1 text-xs font-medium ${anomaly.alert_level === 3 ? 'bg-red-100 text-red-700 ring-1 ring-inset ring-red-600/10' :
-                                        anomaly.alert_level === 2 ? 'bg-orange-100 text-orange-700 ring-1 ring-inset ring-orange-600/10' :
-                                            'bg-yellow-100 text-yellow-800 ring-1 ring-inset ring-yellow-600/20'
+                                    <span className={`inline-flex items-center rounded-md px-2 py-1 text-xs font-semibold ring-1 ring-inset ${anomaly.alert_level === 3 ? 'bg-rose-50 text-rose-700 ring-rose-200' :
+                                        anomaly.alert_level === 2 ? 'bg-orange-50 text-orange-700 ring-orange-200' :
+                                            'bg-amber-50 text-amber-700 ring-amber-200'
                                         }`}>
                                         {anomaly.alert_level === 3 ? 'Critique' : anomaly.alert_level === 2 ? 'Élevé' : 'Mineur'}
                                     </span>
                                 </td>
-                                <td className="px-3 py-3 whitespace-nowrap text-sm text-right font-medium text-gray-900 border-l border-gray-100">
+                                <td className="px-3 py-3 whitespace-nowrap text-sm text-right font-semibold" style={{ color: 'var(--text-primary, #0F172A)', borderLeft: '1px solid var(--border-light, #F1F5F9)' }}>
                                     {(anomaly.failure_probability * 100).toFixed(1)}%
                                 </td>
                             </tr>

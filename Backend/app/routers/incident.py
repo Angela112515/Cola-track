@@ -37,7 +37,7 @@ router = APIRouter(
 )
 
 
-@router.post("/", response_model=IncidentResponse, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=IncidentResponse, status_code=status.HTTP_201_CREATED)
 def create_new_incident(incident: IncidentCreate, db: Session = Depends(get_db)):
     """
     Create a new incident.
@@ -45,7 +45,7 @@ def create_new_incident(incident: IncidentCreate, db: Session = Depends(get_db))
     return create_incident(db=db, incident=incident)
 
 
-@router.get("/", response_model=IncidentListResponse)
+@router.get("", response_model=IncidentListResponse)
 def read_incidents(
     skip: int = 0,
     limit: int = 50,

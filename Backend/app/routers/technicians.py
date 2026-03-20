@@ -24,6 +24,7 @@ from app.schemas.technician import (
     TechnicianResponse
 )
 from app.services.technician_analytics import TechnicianAnalyticsService
+from app.services.email_service import send_welcome_email
 from app.routers.auth import get_password_hash
 
 
@@ -102,9 +103,9 @@ def create_technician(
     
     Args:
         - username: Unique username
-        - password: Initial password (will be hashed)
+        - email: Technician's email address (will receive credentials)
     
-    Returns created technician data.
+    Returns created technician data with email_sent status.
     """
     # Check if username already exists
     existing_user = db.query(User).filter(User.username == technician_data.username).first()
@@ -114,11 +115,15 @@ def create_technician(
             detail="Username already exists"
         )
     
+    # Auto-generate password
+    generated_password = f"{technician_data.username}123"
+    
     # Create new technician
-    hashed_password = get_password_hash(technician_data.password)
+    hashed_password = get_password_hash(generated_password)
     new_technician = User(
         username=technician_data.username,
         password_hash=hashed_password,
+        email=technician_data.email,
         role="technician",
         is_active=True
     )
@@ -127,12 +132,21 @@ def create_technician(
     db.commit()
     db.refresh(new_technician)
     
+    # Send welcome email with credentials
+    email_sent = send_welcome_email(
+        to_email=technician_data.email,
+        username=technician_data.username,
+        password=generated_password
+    )
+    
     return TechnicianResponse(
         id=new_technician.id,
         username=new_technician.username,
+        email=new_technician.email,
         is_active=new_technician.is_active,
         role=new_technician.role,
-        created_at=new_technician.created_at.isoformat() if new_technician.created_at else None
+        created_at=new_technician.created_at.isoformat() if new_technician.created_at else None,
+        email_sent=email_sent
     )
 
 

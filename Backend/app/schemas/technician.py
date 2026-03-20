@@ -2,7 +2,7 @@
 Pydantic schemas for technician-related API endpoints.
 """
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, EmailStr
 from typing import Optional, List, Dict
 from datetime import datetime
 
@@ -51,7 +51,7 @@ class TechnicianDetail(BaseModel):
 class TechnicianCreate(BaseModel):
     """Schema for creating a new technician."""
     username: str = Field(..., min_length=3, max_length=50)
-    password: str = Field(..., min_length=6)
+    email: EmailStr = Field(..., description="Technician's email address for sending credentials")
 
 
 class TechnicianUpdate(BaseModel):
@@ -68,9 +68,11 @@ class TechnicianResponse(BaseModel):
     """Response schema for technician operations."""
     id: int
     username: str
+    email: Optional[str] = None
     is_active: bool
     role: str
     created_at: Optional[str]
+    email_sent: Optional[bool] = None
     
     class Config:
         from_attributes = True
