@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Button } from "@/components/ui/Button"
 import { Input } from "@/components/ui/Input"
 import { useAuth } from "@/context/AuthContext"
+import { profileApi } from "@/lib/api"
 import {
     User,
     Shield,
@@ -109,7 +110,7 @@ export default function ProfilePage() {
         setTimeout(() => setPersonalSaved(false), 3000)
     }
 
-    const handlePasswordChange = () => {
+    const handlePasswordChange = async () => {
         setPasswordError("")
         if (!passwords.current) {
             setPasswordError("Veuillez saisir votre mot de passe actuel.")
@@ -123,9 +124,22 @@ export default function ProfilePage() {
             setPasswordError("Les mots de passe ne correspondent pas.")
             return
         }
-        setPasswordSaved(true)
-        setPasswords({ current: "", newPassword: "", confirm: "" })
-        setTimeout(() => setPasswordSaved(false), 3000)
+
+        try {
+            if (!user?.userId) {
+                setPasswordError("Utilisateur non identifié.")
+                return
+            }
+            await profileApi.changePassword(user.userId, {
+                current_password: passwords.current,
+                new_password: passwords.newPassword
+            })
+            setPasswordSaved(true)
+            setPasswords({ current: "", newPassword: "", confirm: "" })
+            setTimeout(() => setPasswordSaved(false), 3000)
+        } catch (error: any) {
+            setPasswordError(error.message || "Erreur lors de la modification du mot de passe.")
+        }
     }
 
     // ── Role badge styling ──────────────────────────────────────────

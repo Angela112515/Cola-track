@@ -1,10 +1,11 @@
-﻿"use client"
+"use client"
 
 import { useState } from "react"
 import { Button } from "@/components/ui/Button"
 import { Input } from "@/components/ui/Input"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/Card"
 import { CheckCircle, Save } from "lucide-react"
+import { useAuth } from "@/context/AuthContext"
 
 import { RemplisseuseData } from "@/types"
 
@@ -15,6 +16,7 @@ interface RemplisseuseFormProps {
 }
 
 export function RemplisseuseForm({ onSubmit, initialData, onCancel }: RemplisseuseFormProps) {
+    const { user } = useAuth()
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [isSuccess, setIsSuccess] = useState(false)
 
@@ -25,7 +27,7 @@ export function RemplisseuseForm({ onSubmit, initialData, onCancel }: Remplisseu
         const formData = new FormData(e.currentTarget)
         const data: RemplisseuseData = {
             id: initialData?.id,
-            technicianName: formData.get("technicianName") as string,
+            technicianName: initialData?.technicianName || user?.username || "Inconnu",
             temperatureRemplissage: formData.get("temperatureRemplissage") as string,
             volumeRemplissage: formData.get("volumeRemplissage") as string,
             carbonation: formData.get("carbonation") as string,
@@ -54,10 +56,6 @@ export function RemplisseuseForm({ onSubmit, initialData, onCancel }: Remplisseu
             <CardContent>
                 <form onSubmit={handleSubmit} className="space-y-4">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="space-y-2 md:col-span-2">
-                            <label className="text-sm font-medium">Nom du Technicien</label>
-                            <Input name="technicianName" type="text" defaultValue={initialData?.technicianName} placeholder="Ex: Jean Dupont" required />
-                        </div>
                         <div className="space-y-2">
                             <label className="text-sm font-medium">Température Remplissage (°C)</label>
                             <Input name="temperatureRemplissage" type="number" step="0.1" defaultValue={initialData?.temperatureRemplissage} placeholder="Ex: 4.0" required />

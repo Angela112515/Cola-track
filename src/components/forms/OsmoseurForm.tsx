@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button"
 import { Input } from "@/components/ui/Input"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/Card"
 import { CheckCircle, Save } from "lucide-react"
+import { useAuth } from "@/context/AuthContext"
 
 import { OsmoseurData } from "@/types"
 
@@ -15,6 +16,7 @@ interface OsmoseurFormProps {
 }
 
 export function OsmoseurForm({ onSubmit, initialData, onCancel }: OsmoseurFormProps) {
+    const { user } = useAuth()
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [isSuccess, setIsSuccess] = useState(false)
     const [calculatedTaux, setCalculatedTaux] = useState<string | null>(null)
@@ -26,7 +28,7 @@ export function OsmoseurForm({ onSubmit, initialData, onCancel }: OsmoseurFormPr
         const formData = new FormData(e.currentTarget)
         const data: OsmoseurData = {
             id: initialData?.id,
-            technicianName: formData.get("technicianName") as string,
+            technicianName: initialData?.technicianName || user?.username || "Inconnu",
             debitPermeat: formData.get("debitPermeat") as string,
             debitConcentrat: formData.get("debitConcentrat") as string,
             conductivitePermeat: formData.get("conductivitePermeat") as string,
@@ -57,10 +59,6 @@ export function OsmoseurForm({ onSubmit, initialData, onCancel }: OsmoseurFormPr
             <CardContent>
                 <form onSubmit={handleSubmit} className="space-y-4">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="space-y-2 md:col-span-2">
-                            <label className="text-sm font-medium">Nom du Technicien</label>
-                            <Input name="technicianName" type="text" defaultValue={initialData?.technicianName} placeholder="Ex: Jean Dupont" required />
-                        </div>
                         <div className="space-y-2">
                             <label className="text-sm font-medium">Débit Perméat (L/h)</label>
                             <Input name="debitPermeat" type="number" defaultValue={initialData?.debitPermeat} placeholder="Ex: 15000" required />

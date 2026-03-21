@@ -93,3 +93,27 @@ def list_users(search: str = "", db: Session = Depends(get_db)):
         query = query.filter(User.username.ilike(f"%{search}%"))
     users = query.order_by(User.username).limit(50).all()
     return [{"id": u.id, "username": u.username, "role": u.role} for u in users]
+
+from app.schemas.user import PasswordUpdate
+
+@router.put("/api/users/{user_id}/password")
+async def change_password(
+    user_id: int,
+    password_data: PasswordUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_user)
+):
+    if current_user.id != user_id and current_user.role != "manager":
+        raise HTTPException(status_code=403, detail="Not authorized to change this password")
+    
+    user_to_update = db.query(User).filter(User.id == user_id).first()
+    if not user_to_update:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    if not verify_password(password_data.current_password, user_to_update.password_hash):
+        raise HTTPException(status_code=400, detail="Invalid current password")
+
+    user_to_update.password_hash = get_password_hash(password_data.new_password)
+    db.commit()
+    
+    return {"message": "Password updated successfully"}
