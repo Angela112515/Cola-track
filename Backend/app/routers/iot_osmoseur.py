@@ -7,7 +7,7 @@ endpoints for the frontend dashboard (latest values, timeseries, status).
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 
 from app.database import get_db
 from app.models.iot_osmoseur_reading import IoTOsmoseurReading
@@ -104,7 +104,7 @@ def get_timeseries(
     db: Session = Depends(get_db),
 ):
     """Return IoT readings from the last N minutes for chart display."""
-    cutoff = datetime.now(timezone.utc) - timedelta(minutes=minutes)
+    cutoff = datetime.utcnow() - timedelta(minutes=minutes)
 
     readings = (
         db.query(IoTOsmoseurReading)
@@ -137,11 +137,11 @@ def get_device_status(db: Session = Depends(get_db)):
     if not latest:
         return IoTOsmoseurStatusResponse(status="DISCONNECTED", last_seen=None)
 
-    now = datetime.now(timezone.utc)
-    # Handle both timezone-aware and naive datetimes from the DB
+    now = datetime.utcnow()
     last_seen = latest.created_at
-    if last_seen.tzinfo is None:
-        last_seen = last_seen.replace(tzinfo=timezone.utc)
+    # Ensure we compare naive datetimes
+    if last_seen.tzinfo is not None:
+        last_seen = last_seen.replace(tzinfo=None)
 
     diff = (now - last_seen).total_seconds()
 
